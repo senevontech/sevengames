@@ -71,7 +71,9 @@ const ENDLESS = {
   multiMs: (pots: number) => (pots >= 4 ? 60_000 : pots === 3 ? 7_000 : pots === 2 ? 5_000 : 0),
   scratchMs: 10_000,
   rackPts: 50,
+  /** clearing the table: a bonus plus a fresh minute for the new rack */
   rackMs: 35_000,
+  newRackMs: 60_000,
 };
 type Run = { score: number; combo: number; streak: number; balls: number; rack: number; endAt: number; pausedAt: number | null; best: number; newBest: boolean };
 const BEST_KEY = "senevon:pool:endless-best";
@@ -478,9 +480,9 @@ export default function PoolGame(_props: GameProps) {
       }
       if (out.cleared) {
         r.score += ENDLESS.rackPts;
-        r.endAt += ENDLESS.rackMs;
+        r.endAt += ENDLESS.rackMs + ENDLESS.newRackMs;
         r.rack += 1;
-        notes.push(`Table cleared! +${ENDLESS.rackPts} · +${ENDLESS.rackMs / 1000}s`);
+        notes.push(`Table cleared! +${ENDLESS.rackPts} · +${ENDLESS.rackMs / 1000}s bonus · +${ENDLESS.newRackMs / 60_000} min for the new table`);
       }
     }
     let next: PoolState = { ...s, note: notes.length ? notes.join(" · ") : null };
@@ -1200,7 +1202,7 @@ export default function PoolGame(_props: GameProps) {
     <div className="ol-card pl-settings">
       <p className="ol-sub pl-cpu-note">
         Solo, offline, against the clock. You start with {ENDLESS.startMs / 1000}s: every ball you pot adds {ENDLESS.ballMs / 1000}s. Pot on 3 shots in a row for +{ENDLESS.streak3Ms / 1000}s, and every {ENDLESS.comboEvery} in a row for +{ENDLESS.comboMs / 1000}s (the combo also multiplies your points, up to ×{ENDLESS.maxCombo}).
-        Two balls in one shot add +{ENDLESS.multiMs(2) / 1000}s, three +{ENDLESS.multiMs(3) / 1000}s, four or more +{ENDLESS.multiMs(4) / 1000}s. A scratch costs {ENDLESS.scratchMs / 1000}s. Clear the table for a new rack and +{ENDLESS.rackMs / 1000}s.
+        Two balls in one shot add +{ENDLESS.multiMs(2) / 1000}s, three +{ENDLESS.multiMs(3) / 1000}s, four or more +{ENDLESS.multiMs(4) / 1000}s. A scratch costs {ENDLESS.scratchMs / 1000}s. Clear the table for a new rack, a +{ENDLESS.rackMs / 1000}s bonus and +{ENDLESS.newRackMs / 60_000} minute for the new table.
       </p>
       {readBest() > 0 ? (
         <p className="ol-sub">
