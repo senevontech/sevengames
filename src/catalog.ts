@@ -43,7 +43,8 @@ export type GameEngine =
   | "tune"
   | "lastcard"
   | "snakeladder"
-  | "spacefall";
+  | "spacefall"
+  | "swipeout";
 
 export type Game = {
   id: string;
@@ -496,6 +497,17 @@ export const games: Game[] = [
     minutes: 10,
     accent: "#4f7838",
     description: "The classic board: roll, climb the ladders, slide down the snakes, and land exactly on 100 to win. 2–4 players: Senevi, friends on one device, or online.",
+  },
+  {
+    id: "swipeout",
+    title: "Swipeout",
+    category: "Action",
+    kind: "builtin",
+    engine: "swipeout",
+    difficulty: "Medium",
+    minutes: 5,
+    accent: "#ff5a5f",
+    description: "A 3D obstacle race for up to 8 runners. Dodge spinning bars, swinging hammers, falling tiles, pushers and fake doors, shove your rivals, and reach the finish first. Fall off and it's back to the last checkpoint. vs Senevi, two on one device, or online.",
   },
   {
     id: "blackjack",

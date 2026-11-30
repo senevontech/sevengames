@@ -12,6 +12,7 @@ import {
   Columns3,
   Copy,
   Dices,
+  Flag,
   Gamepad2,
   Grid2x2,
   Hammer,
@@ -65,6 +66,7 @@ const byEngine: Record<string, LucideIcon> = {
   lastcard: GalleryHorizontalEnd,
   snakeladder: Dices,
   spacefall: Orbit,
+  swipeout: Flag,
 };
 
 const byId: Record<string, LucideIcon> = {

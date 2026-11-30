@@ -44,6 +44,7 @@ const loaders: Record<GameEngine, Loader<GameProps>> = {
   lastcard: () => import("./lastcard/index"),
   snakeladder: () => import("./snakeladder/index"),
   spacefall: () => import("./spacefall/index"),
+  swipeout: () => import("./swipeout/index"),
 };
 
 const previewLoaders: Partial<Record<GameEngine, Loader<object>>> = {

@@ -17,7 +17,8 @@
   display: none;
 }
 
-/* no WebGL: a flat dome with two LED eyes and a smile */
+/* the still face (games) and the no-WebGL face: a flat dome with two LED eyes and a smile,
+   in the bot's own LED colour (--snv-led) */
 .snv-fallback {
   position: absolute;
   inset: 0;
@@ -31,8 +32,8 @@
   width: 14%;
   height: 22%;
   border-radius: 40%;
-  background: #ffaa45;
-  box-shadow: 0 0 6px #ffaa45;
+  background: var(--snv-led, #ffaa45);
+  box-shadow: 0 0 6px var(--snv-led, #ffaa45);
   animation: snv-blink 5s infinite;
 }
 .snv-fallback i:first-child {
@@ -48,8 +49,8 @@
   top: 66%;
   height: 7%;
   border-radius: 99px;
-  background: #ffaa45;
-  box-shadow: 0 0 6px #ffaa45;
+  background: var(--snv-led, #ffaa45);
+  box-shadow: 0 0 6px var(--snv-led, #ffaa45);
 }
 @keyframes snv-blink {
   0%,
@@ -136,4 +137,18 @@
   flex: none;
   vertical-align: -0.15em;
   filter: drop-shadow(0 0 2px rgba(255, 170, 69, 0.35));
+}
+
+/* games: completely still (no blink) */
+.snv-face.is-still .snv-fallback i {
+  animation: none;
+}
+/* a soft sheen on the dome, so the still face still reads as glass */
+.snv-face.is-still .snv-fallback::after {
+  content: "";
+  position: absolute;
+  inset: 8% 18% 52% 18%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0));
+  pointer-events: none;
 }

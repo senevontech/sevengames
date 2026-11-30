@@ -4,8 +4,9 @@
    Games don't hold a reference to him. They call `senevi({ type: "think" })` etc., and every
    Senevi on screen for that seat reacts. Lines he says go to `useSeneviLine(seat)`, so each game
    shows them inside its own player strip (never over the board). */
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import type { SeneviInstance } from "./seneviBot";
+import { LINES } from "./seneviLines";
 import { isLite } from "../lib/perf";
 import "./senevi.css";
 
@@ -184,9 +185,107 @@ type FaceProps = {
   bot?: number;
   /** a small extra face (e.g. a row of them): fewer LEDs, a lower pixel ratio, gentler motion */
   lowPower?: boolean;
+  /** the animated 3D bot (three.js + WebGL). Only his own page uses it; games get the still face,
+      which costs nothing per frame (the live bot slowed game pages down). */
+  live?: boolean;
 };
 
-export function SeneviFace({ size, body = "head", seat = "cpu", speech = true, className = "", onReady, bot: botNo = 1, lowPower = false }: FaceProps) {
+/* ---------- the still face (games): his look without the 3D bot, and his lines ---------- */
+const GAP = 5_000; // at least this long between two lines (unless forced)
+
+/** Say a line from LINES[kind] for this seat: same chances and cooldowns as the live bot. */
+function makeTalker(seat: string, chat: number) {
+  const cooldown: Record<string, number> = {};
+  const last: Record<string, string> = {};
+  let lastSpoke = 0;
+  let clearT = 0;
+  return {
+    say(kind: string, { chance = 1, wait = 15_000, force = false } = {}) {
+      if (document.hidden) return;
+      const now = performance.now();
+      if (Math.random() > chance || now < (cooldown[kind] ?? 0)) return;
+      if (!force && now - lastSpoke < GAP) return;
+      // a quieter bot keeps most of his lines to himself (Admin → Senevi Lab)
+      if (chat < 1 && Math.random() >= chat) return;
+      const entry = LINES[kind];
+      const pool = typeof entry === "function" ? entry(new Date().getHours()) : entry;
+      if (!pool?.length) return;
+      let line = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && line === last[kind]) line = pool[(pool.indexOf(line) + 1) % pool.length];
+      last[kind] = line;
+      cooldown[kind] = now + wait;
+      lastSpoke = now;
+      publishLine(seat, line);
+      window.clearTimeout(clearT);
+      clearT = window.setTimeout(() => publishLine(seat, null), Math.min(6000, 2600 + line.length * 50));
+    },
+    stop() {
+      window.clearTimeout(clearT);
+      publishLine(seat, null);
+    },
+  };
+}
+
+function StillFace({ size, body = "head", seat = "cpu", speech = true, className = "", bot: botNo = 1 }: FaceProps) {
+  const isMuted = useSeneviMuted();
+  const speak = speech && !isMuted;
+  useSeneviProfiles();
+  const prof = seneviProfile(botNo);
+  const led = (Array.isArray(prof.config.modeColors) && typeof prof.config.modeColors[0] === "string" ? prof.config.modeColors[0] : null) ?? "#ffaa45";
+
+  useEffect(() => {
+    if (!speak || prof.chat <= 0) return;
+    const t = makeTalker(seat, prof.chat);
+    const greet = window.setTimeout(() => t.say("greet", { force: true }), 900);
+    // idle chatter: a joke every 40-75 s
+    let idle = 0;
+    const nextIdle = () => {
+      idle = window.setTimeout(() => {
+        t.say("idle", { wait: 0 });
+        nextIdle();
+      }, 40_000 + Math.random() * 35_000);
+    };
+    nextIdle();
+    const onEvent = (e: Event) => {
+      const d = (e as CustomEvent<Detail>).detail;
+      if (d.seat && d.seat !== seat) return;
+      if (d.type === "start") t.say("start", { chance: 0.7, wait: 30_000 });
+      else if (d.type === "think") t.say("thinking", { chance: 0.25, wait: 20_000 });
+      else if (d.type === "cpuGood") t.say("cpuGood", { chance: 0.35 });
+      else if (d.type === "playerGood") t.say("playerGood", { chance: 0.35 });
+      else if (d.type === "over") t.say(d.result === "cpu" ? "win" : d.result === "player" ? "lose" : "draw", { force: true, wait: 0 });
+    };
+    bus.addEventListener("e", onEvent);
+    return () => {
+      window.clearTimeout(greet);
+      window.clearTimeout(idle);
+      bus.removeEventListener("e", onEvent);
+      t.stop();
+    };
+  }, [seat, speak, prof.chat]);
+
+  return (
+    <span
+      className={`snv-face is-still${body === "full" ? " is-full" : ""} ${className}`}
+      style={{ width: size, height: size, "--snv-led": led } as CSSProperties}
+      aria-label={prof.name || SENEVI_NAME}
+      role="img"
+    >
+      <span className="snv-fallback" aria-hidden="true">
+        <i />
+        <i />
+        <b />
+      </span>
+    </span>
+  );
+}
+
+/** Senevi's face: the still face in games, the live 3D bot where `live` is set (his page). */
+export function SeneviFace(props: FaceProps) {
+  return props.live ? <LiveFace {...props} /> : <StillFace {...props} />;
+}
+
+function LiveFace({ size, body = "head", seat = "cpu", speech = true, className = "", onReady, bot: botNo = 1, lowPower = false }: FaceProps) {
   const host = useRef<HTMLDivElement>(null);
   const [fallback, setFallback] = useState(false);
   const isMuted = useSeneviMuted();

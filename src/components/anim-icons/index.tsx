@@ -74,6 +74,7 @@ import {
   Minimize2 as S_Minimize2,
   Moon as S_Moon,
   Mountain as S_Mountain,
+  Flag as S_Flag,
   MoveUpRight as S_MoveUpRight,
   Music as S_Music,
   Music4 as S_Music4,
@@ -249,6 +250,7 @@ export const MessageSquare = make("MessageSquare", S_MessageSquare);
 export const Minimize2 = make("Minimize2", S_Minimize2);
 export const Moon = make("Moon", S_Moon);
 export const Mountain = make("Mountain", S_Mountain);
+export const Flag = make("Flag", S_Flag);
 export const MoveUpRight = make("MoveUpRight", S_MoveUpRight);
 export const Music = make("Music", S_Music);
 export const Music4 = make("Music4", S_Music4);

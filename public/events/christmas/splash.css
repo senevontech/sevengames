@@ -1,0 +1,102 @@
+/* Christmas splash (1–25 Dec, India time; see the events calendar in index.html).
+   Adds falling snow to the orange layer, styles the "Merry Christmas" greeting (24–25 Dec) and
+   the flying sleigh (splash.js). Only transforms / opacity animate. */
+
+/* ---------- greeting: the giant watermark word, a touch stronger, on two lines ---------- */
+.ev-christmas .sp-word.sp-greet {
+  white-space: normal;
+  width: 1em; /* one word per line: "Merry" / "Christmas" */
+  font-size: 15vw;
+  line-height: 0.9;
+  top: -0.06em;
+  color: rgba(110, 35, 0, 0.13);
+}
+@media (orientation: portrait) {
+  .ev-christmas .sp-word.sp-greet {
+    writing-mode: vertical-lr; /* "Merry" in the left column, "Christmas" beside it */
+    width: auto;
+    height: 1em;
+    top: 0.12em;
+    left: -0.08em;
+    font-size: 23vw;
+  }
+}
+
+/* ---------- snow ---------- */
+.xm-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.xm-snow i {
+  position: absolute;
+  top: -12px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #fff;
+  opacity: var(--o);
+  will-change: transform;
+  animation: xm-fall var(--d) linear var(--delay) infinite;
+}
+@keyframes xm-fall {
+  from { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(var(--sway), 55vh, 0); }
+  to { transform: translate3d(0, 110vh, 0); }
+}
+
+/* ---------- the sleigh (outside #splash, so it rides over the opening zip) ----------
+   No CSS filters (a filter on a moving, animating element repaints every frame on phones). */
+.xm-santa {
+  position: fixed;
+  z-index: 2147483001;
+  left: 0;
+  top: 0;
+  width: var(--w);
+  pointer-events: none;
+  transform-origin: 15% 84%; /* tilts around the zip's slider */
+  will-change: transform;
+}
+.xm-santa svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  animation: xm-bob 0.5s ease-in-out infinite alternate;
+}
+@keyframes xm-bob {
+  from { transform: translate3d(0, -2.5%, 0); }
+  to { transform: translate3d(0, 2.5%, 0); }
+}
+.xm-santa .xm-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xm-twinkle 0.6s ease-in-out infinite alternate;
+}
+.xm-santa .xm-spark:nth-of-type(2n) { animation-delay: 0.2s; }
+.xm-santa .xm-spark:nth-of-type(3n) { animation-delay: 0.4s; }
+@keyframes xm-twinkle {
+  from { opacity: 0.25; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1.1); }
+}
+.xm-santa .xm-legs {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: xm-gallop 0.24s ease-in-out infinite alternate;
+}
+.xm-santa .xm-legs-b { animation-delay: -0.24s; }
+@keyframes xm-gallop {
+  from { transform: rotate(-16deg); }
+  to { transform: rotate(16deg); }
+}
+/* weak phones: the sleigh still flies, nothing animates inside it */
+.xm-santa.xm-weak svg,
+.xm-santa.xm-weak .xm-spark,
+.xm-santa.xm-weak .xm-legs { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-snow { display: none; }
+}

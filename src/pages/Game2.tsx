@@ -54,9 +54,9 @@ const byIds = (ids: string[]) => ids.map((id) => getGame(id)).filter((g): g is G
 const COLLECTIONS: { key: string; label: string; games: Game[] }[] = [
   // the catalog lists the newest games last
   { key: "new", label: "New", games: games.slice(-8).reverse() },
-  { key: "online", label: "Multiplayer", games: byIds(["chess", "ludo", "carrom", "arrows", "snake-ladder"]) },
+  { key: "online", label: "Multiplayer", games: byIds(["swipeout", "chess", "ludo", "carrom", "arrows", "snake-ladder"]) },
   { key: "quick", label: "Quick games", games: games.filter((g) => g.minutes <= 2) },
-  { key: "duo", label: "2 players", games: byIds(["chess", "ludo", "carrom", "snake-ladder"]) },
+  { key: "duo", label: "2 players", games: byIds(["chess", "ludo", "carrom", "snake-ladder", "swipeout"]) },
   {
     key: "brain",
     label: "Brain teasers",

@@ -10,9 +10,31 @@
     <script>
       (function () {
         var d = document.documentElement;
+        /* Event splash designs: each event's look lives in /events/<id>/ (splash.css + splash.js)
+           and is loaded only while the event is on. Dates are India time, "MM-DD", inclusive.
+           No event today = the default splash, untouched. Preview: ?event=<id> (and &greet=1). */
+        var EVENTS = [
+          { id: "christmas", from: "12-01", to: "12-25", greet: { from: "12-24", to: "12-25", text: "Merry Christmas" } },
+        ];
+        var q = location.search, force = /[?&]event=([a-z0-9-]+)/.exec(q);
         try {
-          if (sessionStorage.getItem("senevon:splash")) d.className += " sp-skip";
+          if (sessionStorage.getItem("senevon:splash") && !force) d.className += " sp-skip";
         } catch (e) {}
+        if (d.className.indexOf("sp-skip") >= 0) return;
+        var ist = new Date(Date.now() + 330 * 60000);
+        var md = ("0" + (ist.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + ist.getUTCDate()).slice(-2);
+        var on = function (r) { return r.from <= r.to ? md >= r.from && md <= r.to : md >= r.from || md <= r.to; };
+        var ev = null;
+        for (var i = 0; i < EVENTS.length; i++) if (force ? EVENTS[i].id === force[1] : on(EVENTS[i])) ev = EVENTS[i];
+        if (!ev) return;
+        var greet = ev.greet && (force ? /[?&]greet=1/.test(q) : on(ev.greet)) ? ev.greet.text : null;
+        window.__spEvent = { id: ev.id, greet: greet, reveal: null };
+        d.className += " ev-" + ev.id;
+        document.write('<link rel="stylesheet" href="/events/' + ev.id + '/splash.css" />');
+        var js = document.createElement("script");
+        js.src = "/events/" + ev.id + "/splash.js";
+        js.async = true;
+        document.head.appendChild(js);
       })();
     </script>
     <link rel="stylesheet" href="/splash.css" />
@@ -65,6 +87,14 @@
           window.__splash = { step: function () {}, ready: function () {} };
           return;
         }
+        // event greeting (see the events calendar in <head>): replaces the giant watermark word
+        var ev = window.__spEvent;
+        if (ev && ev.greet) {
+          var word = root.querySelector(".sp-word");
+          word.textContent = ev.greet;
+          word.className += " sp-greet";
+          root.setAttribute("aria-label", ev.greet + " from Senevon Games Studio");
+        }
         var arc = root.querySelector("circle");
         var num = document.getElementById("sp-num");
         var btn = document.getElementById("sp-start");
@@ -111,18 +141,28 @@
           // paint the page under the still-closed curtain first, THEN slide — so the page's
           // first (expensive) paint never lands in the middle of the animation
           document.documentElement.className += " sp-reveal";
+          // an event can bring its own reveal (returns how long it runs, in ms); otherwise the curtain
+          var reveal = ev && ev.reveal;
+          if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) reveal = null;
           requestAnimationFrame(function () {
             requestAnimationFrame(function () {
-              root.className += " sp-open";
+              var ms = 0;
+              if (reveal) {
+                try { ms = reveal(root); } catch (e) { ms = 0; }
+              }
+              if (!ms) {
+                root.className += " sp-open";
+                ms = 1300;
+              }
+              setTimeout(function () {
+                document.documentElement.className += " sp-gone";
+                if (root.parentNode) root.parentNode.removeChild(root);
+              }, ms);
             });
           });
           try { sessionStorage.setItem("senevon:splash", "1"); } catch (e) {}
           if (meta && oldTheme) meta.setAttribute("content", oldTheme);
           window.dispatchEvent(new Event("splash:start"));
-          setTimeout(function () {
-            document.documentElement.className += " sp-gone";
-            if (root.parentNode) root.parentNode.removeChild(root);
-          }, 1300);
         }
         btn.addEventListener("click", open);
         window.__splash = {
