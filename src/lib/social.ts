@@ -162,6 +162,30 @@ export function useFriendInbox() {
   return { requests, reload: load };
 }
 
+/** Just my friends' ids (accepted friend requests), for online lobbies: who may invite me / whom I can invite. */
+export function useFriendIds() {
+  const { user } = useAuthContext();
+  const [ids, setIds] = useState<ReadonlySet<string>>(() => new Set());
+  useEffect(() => {
+    if (!user || !supabase) {
+      setIds(new Set());
+      return;
+    }
+    let active = true;
+    void Promise.resolve(
+      supabase.from("friend_requests").select("from_user, to_user").eq("status", "accepted").or(`from_user.eq.${user.id},to_user.eq.${user.id}`),
+    ).then(({ data }) => {
+      if (!active) return;
+      const rows = (data ?? []) as { from_user: string; to_user: string }[];
+      setIds(new Set(rows.map((r) => (r.from_user === user.id ? r.to_user : r.from_user))));
+    });
+    return () => {
+      active = false;
+    };
+  }, [user]);
+  return ids;
+}
+
 /** My friends, who I follow, and my follower count. */
 export function useMyCircle() {
   const { user } = useAuthContext();

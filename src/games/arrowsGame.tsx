@@ -41,7 +41,7 @@ export default function ArrowsGame({ onFinish }: GameProps) {
           <span>{mode === "solo" ? "Solo" : "Online"}</span>
         </div>
       ) : null}
-      {mode === "solo" ? <ArrowsPlay onFinish={onFinish} /> : <ArrowsOnline onBusy={setBusy} />}
+      {mode === "solo" ? <ArrowsPlay onFinish={onFinish} /> : <ArrowsOnline onBusy={setBusy} onSolo={() => setMode("solo")} />}
     </div>
   );
 }

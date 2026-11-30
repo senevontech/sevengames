@@ -863,7 +863,7 @@ export default function ChessGame(_props: GameProps) {
               findLabel={`Find a match · ${RANDOM_CLOCK} min`}
               settings={
                 <>
-                  <p className="ol-sub">Clock for rooms and invites</p>
+                  <p className="ol-sub">Clock for your room or invite</p>
                   <div className="ol-seg" role="radiogroup" aria-label="Clock">
                     {CLOCKS.map((m) => (
                       <button key={m} type="button" className={tc === m ? "active" : ""} onClick={() => setTc(m)}>
@@ -875,6 +875,7 @@ export default function ChessGame(_props: GameProps) {
               }
               onCreate={() => openRoom()}
               onJoin={(code) => joinRoom(code)}
+              fallback={{ label: `Play ${SENEVI_NAME} instead`, run: () => startCpu() }}
               footer={<RatingBoard me={user.id} />}
             />
           )

@@ -241,3 +241,32 @@
   background: var(--neu-bg);
   box-shadow: var(--neu-raise-sm);
 }
+
+/* random match: the search runs by itself; "nobody around" offers another way to play */
+.ol-match {
+  gap: 8px;
+}
+
+.ol-found b {
+  font-weight: 800;
+}
+
+.ol-fallback {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  animation: ol-fallback-in 0.35s ease both;
+}
+
+@keyframes ol-fallback-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ol-fallback {
+    animation: none;
+  }
+}

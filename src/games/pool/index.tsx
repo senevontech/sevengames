@@ -1274,7 +1274,7 @@ export default function PoolGame(_props: GameProps) {
               ) : !user ? (
                 <SignInToPlay what="play pool online" />
               ) : (
-                <OnlineMenu lobby={lobby} guestWait={guestWait} inviteLabel="a game of pool" findLabel="Find a 1-v-1 match" onCreate={() => openRoom()} onJoin={(code) => joinRoom(code)} />
+                <OnlineMenu lobby={lobby} guestWait={guestWait} inviteLabel="a game of pool" findLabel="Find a match" onCreate={() => openRoom()} onJoin={(code) => joinRoom(code)} fallback={{ label: `Play ${SENEVI_NAME} instead`, run: () => startLocal("cpu") }} />
               ),
             },
           ]}

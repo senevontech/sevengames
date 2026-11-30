@@ -344,7 +344,7 @@ export default function SnakeLadderGame(_props: GameProps) {
         seatsRef.current = next;
         broadcast(stRef.current, next, Math.max(0, deadlineRef.current - Date.now()));
       }
-      if (autoStart.current && list.length >= Number(room.settings.seats || 2)) {
+      if (autoStart.current && list.length >= (matchedRef.current ? 2 : Number(room.settings.seats || 2))) {
         autoStart.current = false;
         window.setTimeout(() => roomRef.current === room && hostStartOnline(), 400);
       }
@@ -354,7 +354,8 @@ export default function SnakeLadderGame(_props: GameProps) {
 
   function openRoom(match?: Matched) {
     roomRef.current?.leave();
-    const n = match ? 2 : roomSeats;
+    // random matches use the chosen size too: they start once both players are in, Senevi takes the empty seats
+    const n = roomSeats;
     hostMatch.current = match ?? null;
     autoStart.current = Boolean(match);
     setMatched(Boolean(match));
@@ -543,15 +544,16 @@ export default function SnakeLadderGame(_props: GameProps) {
                   lobby={lobby}
                   guestWait={guestWait}
                   inviteLabel="a game of Snake & Ladder"
-                  findLabel="Find a 1-v-1 match"
-                  settings={
+                  findLabel="Find a match"
+                  matchSettings={
                     <>
-                      <p className="ol-sub">Room size (invites and random matches are 1-v-1)</p>
-                      {seatPicker(roomSeats, setRoomSeats, [2, 3, 4], "Room size")}
+                      <p className="ol-sub">Players · {SENEVI_NAME} fills the empty seats</p>
+                      {seatPicker(roomSeats, setRoomSeats, [2, 3, 4], "Players")}
                     </>
                   }
                   onCreate={() => openRoom()}
                   onJoin={(code) => joinRoom(code)}
+                  fallback={{ label: `Play ${SENEVI_NAME} instead`, run: () => startLocal("cpu", cpuPlayers) }}
                 />
               ),
             },

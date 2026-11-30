@@ -1,14 +1,199 @@
-/* Shared online menu for turn-based games (Chess, Ludo): find a match, create / join a room by
-   code, invite players who are online, answer invites. Plus the "waiting in a room" card.
-   The lobby itself is the shared hook in games/carrom/matchmaking.ts. */
-import { useEffect, useState, type ReactNode } from "react";
+/* Shared online menu for turn-based games (Chess, Ludo, Eight Ball, Snake & Ladder):
+     1. a random match, searched for as soon as the menu shows (no list of strangers to invite);
+        after a while with nobody around it offers Senevi (or another way to play) instead
+     2. play with friends: create / join a room by code, or invite a friend who's online
+   Plus the "waiting in a room" card. The lobby itself is the shared hook in
+   games/carrom/matchmaking.ts; Carrom and Arrows use useAutoMatch / SearchPanel / FriendsOnline
+   in their own menus. */
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import PlayerAvatar from "./PlayerAvatar";
 import ClubRoomShare from "./ClubRoomShare";
 import type { LobbyApi } from "../games/carrom/matchmaking";
 import type { RoomPeer, RoomStatus } from "../lib/gameRoom";
 import { useOnline } from "../lib/online";
+import { usePlayGate } from "../games/PlayFlow";
+import { SENEVI_NAME } from "../senevi/Senevi";
 import "./online-lobby.css";
+
+/** After this long with nobody found, offer another way to play. */
+const FALLBACK_AFTER = 20_000;
+
+/** Another way to play while nobody's around, e.g. { label: "Play Senevi", run: startCpu }. */
+export type SearchFallback = { label: string; note?: string; run: () => void };
+
+/**
+ * Searches for a random opponent by itself while `active` (the online menu is showing): on
+ * open, and again after a match fell through or a friend invite ended. Cancel stops it until
+ * the player presses Find a match again (or opens the menu anew).
+ */
+export function useAutoMatch(lobby: LobbyApi, active: boolean) {
+  const [stopped, setStopped] = useState(false);
+  const ref = useRef({ lobby, active, stopped });
+  ref.current = { lobby, active, stopped };
+  useEffect(() => {
+    const tick = () => {
+      const { lobby: l, active: a, stopped: s } = ref.current;
+      if (a && !s && l.connected && !l.searching && !l.outgoing) l.findMatch();
+    };
+    tick();
+    const id = window.setInterval(tick, 1_500);
+    return () => window.clearInterval(id);
+  }, []);
+  // ticks again as soon as the lobby connects, without waiting for the interval
+  useEffect(() => {
+    const { lobby: l, active: a, stopped: s } = ref.current;
+    if (a && !s && l.connected && !l.searching && !l.outgoing) l.findMatch();
+  }, [lobby.connected, active]);
+  return {
+    stopped,
+    stop: () => {
+      setStopped(true);
+      lobby.cancelSearch();
+    },
+    resume: () => {
+      setStopped(false);
+      lobby.findMatch();
+    },
+  };
+}
+
+/** "Finding an opponent… 12s · Cancel", or "Find a match" once stopped; after 20 s, the fallback. */
+export function SearchPanel({
+  lobby,
+  auto,
+  guestWait,
+  findLabel = "Find a match",
+  fallback,
+}: {
+  lobby: LobbyApi;
+  auto: ReturnType<typeof useAutoMatch>;
+  guestWait: string | null;
+  findLabel?: string;
+  fallback?: SearchFallback;
+}) {
+  const gate = usePlayGate();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (!lobby.searching) return;
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [lobby.searching]);
+  const waited = lobby.searching ? Math.max(0, now - lobby.searchSince) : 0;
+  const runFallback = () => {
+    if (!fallback) return;
+    auto.stop();
+    // a paid game pays for the play first, exactly like choosing that mode
+    if (gate) gate.request(fallback.run);
+    else fallback.run();
+  };
+
+  if (guestWait)
+    return (
+      <p className="ol-sub ol-found">
+        <span className="ol-spinner" aria-hidden="true" /> Matched with <b>{guestWait}</b> · joining…
+      </p>
+    );
+  if (!lobby.connected)
+    return (
+      <p className="ol-sub">
+        <span className="ol-spinner" aria-hidden="true" /> Connecting…
+      </p>
+    );
+  if (!lobby.searching)
+    return (
+      <button type="button" className="primary-btn ol-find" onClick={auto.resume} disabled={Boolean(lobby.outgoing)}>
+        {findLabel}
+      </button>
+    );
+  return (
+    <>
+      <div className="ol-search" role="status">
+        <span className="ol-spinner" aria-hidden="true" />
+        <span>
+          Finding an opponent… <b>{Math.floor(waited / 1000)}s</b>
+        </span>
+        <button type="button" className="ghost-btn" onClick={auto.stop}>
+          Cancel
+        </button>
+      </div>
+      {fallback && waited >= FALLBACK_AFTER ? (
+        <div className="ol-fallback">
+          <p className="ol-sub">{fallback.note ?? "Nobody's around right now."}</p>
+          <button type="button" className="ghost-btn" onClick={runFallback}>
+            {fallback.label}
+          </button>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+/** The random-match card: searches by itself while shown (see useAutoMatch). */
+export function AutoMatchCard({
+  lobby,
+  guestWait,
+  findLabel,
+  fallback,
+  children,
+}: {
+  lobby: LobbyApi;
+  guestWait: string | null;
+  findLabel?: string;
+  fallback?: SearchFallback;
+  /** settings for random matches, above the search */
+  children?: ReactNode;
+}) {
+  const online = useOnline();
+  const auto = useAutoMatch(lobby, online && !guestWait);
+  return (
+    <div className="ol-card ol-match">
+      <span className="ol-mode">Random match</span>
+      {children}
+      <SearchPanel lobby={lobby} auto={auto} guestWait={guestWait} findLabel={findLabel} fallback={fallback} />
+      {lobby.note ? (
+        <p className="ol-note" role="status">
+          {lobby.note}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** Friends who are in this game's lobby right now, with Invite. */
+export function FriendsOnline({ lobby, guestWait }: { lobby: LobbyApi; guestWait: string | null }) {
+  return (
+    <div className="ol-card ol-players">
+      <h4>
+        Friends online <small>{lobby.friends.length}</small>
+      </h4>
+      {lobby.friends.length === 0 ? (
+        <p className="ol-sub">None of your friends are here right now. Create a room and send them the code.</p>
+      ) : (
+        <ul>
+          {lobby.friends.map((p) => {
+            const invited = lobby.outgoing?.to === p.key;
+            return (
+              <li key={p.key}>
+                <PlayerAvatar id={p.userId} name={p.name} avatar={p.avatar} size={26} className="lb-initial" />
+                <span className="ol-name">{p.name}</span>
+                {invited ? (
+                  <button type="button" className="ghost-btn" onClick={lobby.cancelInvite}>
+                    Invited · cancel
+                  </button>
+                ) : (
+                  <button type="button" className="ghost-btn" disabled={Boolean(lobby.outgoing) || Boolean(guestWait)} onClick={() => lobby.invite(p)}>
+                    Invite
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 /** Shown instead of online menus while there's no connection. */
 export function OfflineNotice({ what = "Online play" }: { what?: string }) {
@@ -41,28 +226,28 @@ export function OnlineMenu({
   inviteLabel,
   onCreate,
   onJoin,
+  fallback,
+  matchSettings,
   footer,
 }: {
   lobby: LobbyApi;
   guestWait: string | null;
-  /** Shown above the buttons (e.g. clock or seat choice). */
+  /** Shown in the random-match card (e.g. how many seats; Senevi fills the empty ones). */
+  matchSettings?: ReactNode;
+  /** Shown above the room buttons (e.g. clock or seat choice). */
   settings?: ReactNode;
   findLabel?: string;
   /** "invites you to …" */
   inviteLabel: string;
   onCreate: () => void;
   onJoin: (code: string) => void;
-  /** Shown under the players list (e.g. a leaderboard). */
+  /** offered after 20 s with nobody found (e.g. play Senevi) */
+  fallback?: SearchFallback;
+  /** Shown under the friends list (e.g. a leaderboard). */
   footer?: ReactNode;
 }) {
   const [code, setCode] = useState("");
-  const [now, setNow] = useState(Date.now());
   const online = useOnline();
-  useEffect(() => {
-    if (!lobby.searching) return;
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, [lobby.searching]);
 
   if (!online) return <OfflineNotice />;
   return (
@@ -82,27 +267,13 @@ export function OnlineMenu({
         </div>
       ))}
 
+      <AutoMatchCard lobby={lobby} guestWait={guestWait} findLabel={findLabel} fallback={fallback}>
+        {matchSettings}
+      </AutoMatchCard>
+
       <div className="ol-card">
-        {settings}
-        {guestWait ? (
-          <p className="ol-sub">
-            <span className="ol-spinner" aria-hidden="true" /> Joining {guestWait}'s game…
-          </p>
-        ) : lobby.searching ? (
-          <div className="ol-search">
-            <span className="ol-spinner" aria-hidden="true" />
-            <span>
-              Finding an opponent… <b>{Math.max(0, Math.floor((now - lobby.searchSince) / 1000))}s</b>
-            </span>
-            <button type="button" className="ghost-btn" onClick={lobby.cancelSearch}>
-              Cancel
-            </button>
-          </div>
-        ) : (
-          <button type="button" className="primary-btn ol-find" disabled={!lobby.connected} onClick={lobby.findMatch}>
-            {lobby.connected ? findLabel : "Connecting…"}
-          </button>
-        )}
+        <h4>Play with friends</h4>
+        {settings ?? null}
         <div className="ol-row">
           <button type="button" className="ghost-btn" onClick={onCreate} disabled={Boolean(guestWait)}>
             Create room
@@ -128,43 +299,9 @@ export function OnlineMenu({
             </button>
           </form>
         </div>
-        {lobby.note ? (
-          <p className="ol-note" role="status">
-            {lobby.note}
-          </p>
-        ) : null}
       </div>
 
-      <div className="ol-card ol-players">
-        <h4>
-          Players online <small>{lobby.players.length}</small>
-        </h4>
-        {lobby.players.length === 0 ? (
-          <p className="ol-sub">Nobody else is here right now. Share a room code with a friend.</p>
-        ) : (
-          <ul>
-            {lobby.players.map((p) => {
-              const invited = lobby.outgoing?.to === p.key;
-              return (
-                <li key={p.key}>
-                  <PlayerAvatar id={p.userId} name={p.name} avatar={p.avatar} size={26} className="lb-initial" />
-                  <span className="ol-name">{p.name}</span>
-                  {p.status === "searching" ? <small className="ol-tag">searching</small> : null}
-                  {invited ? (
-                    <button type="button" className="ghost-btn" onClick={lobby.cancelInvite}>
-                      Invited · cancel
-                    </button>
-                  ) : (
-                    <button type="button" className="ghost-btn" disabled={Boolean(lobby.outgoing) || Boolean(guestWait)} onClick={() => lobby.invite(p)}>
-                      Invite
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
+      <FriendsOnline lobby={lobby} guestWait={guestWait} />
       {footer}
     </div>
   );
@@ -260,7 +397,8 @@ export function RoomWaiting({
         ))}
         {Array.from({ length: Math.max(0, seats - peers.length) }, (_, i) => (
           <li key={`empty-${i}`} className="is-empty">
-            Waiting for a player…
+            {/* a random match starts with the two players; Senevi takes the other seats */}
+            {matched && peers.length >= 2 ? `${SENEVI_NAME} takes this seat` : "Waiting for a player…"}
           </li>
         ))}
       </ul>

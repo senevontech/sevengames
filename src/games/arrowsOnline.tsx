@@ -12,7 +12,7 @@ import { useCarromLobby, type LobbyApi, type Matched } from "./carrom/matchmakin
 import { ArrowsNet, type MatchMode, type MatchResult, type NetStatus, type Peer, type Progress } from "./arrowsNet";
 import { ArrowsPlay, MATCH_LIVES } from "./arrows";
 import { useOnline } from "../lib/online";
-import { OfflineNotice } from "../components/OnlineLobby";
+import { AutoMatchCard, OfflineNotice } from "../components/OnlineLobby";
 import { useShop } from "../lib/shop";
 import { levelForXp } from "../lib/shopCatalog";
 import { MatchRewardLine, useMatchReport } from "../lib/matchReport";
@@ -53,7 +53,8 @@ function OpponentBar({ peer, progress, mode, gone }: { peer: Peer | null; progre
   );
 }
 
-export default function ArrowsOnline({ onBusy }: { onBusy: (busy: boolean) => void }) {
+/** `onSolo`: offered when nobody is found for a while ("Play solo levels instead"). */
+export default function ArrowsOnline({ onBusy, onSolo }: { onBusy: (busy: boolean) => void; onSolo?: () => void }) {
   const { user } = useAuthContext();
   const location = useLocation();
   const { choice: myAvatar } = useAvatar(user);
@@ -76,7 +77,6 @@ export default function ArrowsOnline({ onBusy }: { onBusy: (busy: boolean) => vo
   const [guestWait, setGuestWait] = useState<string | null>(null);
   const [matchedRoom, setMatchedRoom] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [now, setNow] = useState(Date.now());
 
   const netRef = useRef<ArrowsNet | null>(null);
   const hostMatchRef = useRef<Matched | null>(null);
@@ -245,13 +245,6 @@ export default function ArrowsOnline({ onBusy }: { onBusy: (busy: boolean) => vo
   useEffect(() => {
     if (lobby.note) setGuestWait(null);
   }, [lobby.note]);
-
-  // search timer
-  useEffect(() => {
-    if (!lobby.searching) return;
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, [lobby.searching]);
 
   const isOnlineNow = useOnline();
   const progressCb = useCallback((p: Progress) => netRef.current?.progress(p), []);
@@ -480,26 +473,15 @@ export default function ArrowsOnline({ onBusy }: { onBusy: (busy: boolean) => vo
         </div>
       ))}
 
+      {/* a random match, searched for as soon as this screen is open */}
+      <AutoMatchCard
+        lobby={lobby}
+        guestWait={guestWait}
+        fallback={onSolo ? { label: "Play solo levels instead", run: onSolo } : undefined}
+      />
+
       <div className="arw-online-card">
-        {guestWait ? (
-          <p className="arw-online-sub">
-            <span className="arw-spinner" aria-hidden="true" /> Joining {guestWait}'s match…
-          </p>
-        ) : lobby.searching ? (
-          <div className="arw-search">
-            <span className="arw-spinner" aria-hidden="true" />
-            <span>
-              Finding an opponent… <b>{Math.max(0, Math.floor((now - lobby.searchSince) / 1000))}s</b>
-            </span>
-            <button type="button" className="ghost-btn" onClick={lobby.cancelSearch}>
-              Cancel
-            </button>
-          </div>
-        ) : (
-          <button type="button" className="primary-btn arw-find" disabled={!lobby.connected} onClick={lobby.findMatch}>
-            {lobby.connected ? "Find a match" : "Connecting…"}
-          </button>
-        )}
+        <h4>Play with friends</h4>
         <div className="arw-room-row">
           <button type="button" className="ghost-btn" onClick={() => hostRoom()} disabled={Boolean(guestWait)}>
             Create room
@@ -525,28 +507,22 @@ export default function ArrowsOnline({ onBusy }: { onBusy: (busy: boolean) => vo
             </button>
           </form>
         </div>
-        {lobby.note ? (
-          <p className="arw-online-note" role="status">
-            {lobby.note}
-          </p>
-        ) : null}
       </div>
 
       <div className="arw-online-card arw-players">
         <h4>
-          Players online <small>{lobby.players.length}</small>
+          Friends online <small>{lobby.friends.length}</small>
         </h4>
-        {lobby.players.length === 0 ? (
-          <p className="arw-online-sub">Nobody else is here right now. Share a room code with a friend.</p>
+        {lobby.friends.length === 0 ? (
+          <p className="arw-online-sub">None of your friends are here right now. Create a room and send them the code.</p>
         ) : (
           <ul>
-            {lobby.players.map((p) => {
+            {lobby.friends.map((p) => {
               const invited = lobby.outgoing?.to === p.key;
               return (
                 <li key={p.key}>
                   <PlayerAvatar id={p.userId} name={p.name} avatar={p.avatar} size={26} className="lb-initial arw-opp-av" />
                   <span className="arw-player-name">{p.name}</span>
-                  {p.status === "searching" ? <small className="arw-tag">searching</small> : null}
                   {invited ? (
                     <button type="button" className="ghost-btn" onClick={lobby.cancelInvite}>
                       Invited · cancel

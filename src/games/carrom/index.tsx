@@ -56,6 +56,7 @@ import { CarromNet, type NetStatus, type RosterEntry, type StartCfg } from "./on
 import { useCarromLobby, type LobbyApi, type Matched } from "./matchmaking";
 import { useAvatar } from "../../lib/avatar";
 import PlayerAvatar from "../../components/PlayerAvatar";
+import { AutoMatchCard } from "../../components/OnlineLobby";
 import { useAuthContext } from "../../context/AuthContext";
 import { carromAudio } from "./audio";
 import { STRIKERS, type StrikerSkin } from "./skins";
@@ -823,7 +824,6 @@ export default function CarromGame({ onFinish }: GameProps) {
   ).slice(0, 40);
   const { choice: myAvatar } = useAvatar(auth.user);
   const [guestWait, setGuestWait] = useState<string | null>(null); // "joining X's table…"
-  const [playersOpen, setPlayersOpen] = useState(false);
   const lobby = useCarromLobby({
     enabled: CarromNet.configured && Boolean(auth.user),
     userId: auth.user?.id ?? null,
@@ -1258,24 +1258,21 @@ export default function CarromGame({ onFinish }: GameProps) {
                   note: !netOnline ? "You're offline" : "Not available right now",
                   panel: (
                     <>
+                  {!auth.user ? (
+                    <p className="carrom-mm-hint">
+                      <a href={`/login?next=${encodeURIComponent(window.location.pathname)}`}>Sign in</a> to play online.
+                    </p>
+                  ) : (
+                    // a random 2-player match, searched for as soon as Online is open
+                    <AutoMatchCard
+                      lobby={lobby}
+                      guestWait={guestWait}
+                      fallback={{ label: `Play ${SENEVI_NAME} instead`, run: () => startLocal("cpu") }}
+                    />
+                  )}
+
+                  {/* playing with friends: a room by code, or invite a friend who's online */}
                   <div className="carrom-start-more is-online">
-                    <button
-                      type="button"
-                      className={`carrom-chip-btn carrom-chip-accent${lobby.searching ? " on" : ""}`}
-                      disabled={!auth.user || !lobby.connected || Boolean(guestWait)}
-                      onClick={() => (lobby.searching ? lobby.cancelSearch() : lobby.findMatch())}
-                    >
-                      {lobby.searching ? "Cancel search" : "Find match"}
-                    </button>
-                    <button
-                      type="button"
-                      className={`carrom-chip-btn${playersOpen ? " on" : ""}`}
-                      aria-expanded={playersOpen}
-                      disabled={!auth.user || !lobby.connected}
-                      onClick={() => setPlayersOpen((o) => !o)}
-                    >
-                      Players online{lobby.connected ? ` · ${lobby.players.length}` : ""}
-                    </button>
                     <button type="button" className="carrom-chip-btn" onClick={() => hostRoom(2)}>
                       Host · 2P
                     </button>
@@ -1287,31 +1284,16 @@ export default function CarromGame({ onFinish }: GameProps) {
                     </button>
                   </div>
 
-                  {!auth.user ? (
-                    <p className="carrom-mm-hint">
-                      <a href={`/login?next=${encodeURIComponent(window.location.pathname)}`}>Sign in</a> to find a match or
-                      invite players online.
-                    </p>
-                  ) : !lobby.connected ? (
-                    <p className="carrom-mm-hint">Connecting to players online…</p>
-                  ) : null}
-
-                  {lobby.searching ? (
-                    <div className="carrom-mm-card carrom-mm-search" role="status">
-                      <span className="carrom-mm-spinner" aria-hidden="true" />
-                      <span>
-                        Finding an opponent… <SearchClock since={lobby.searchSince} />
-                      </span>
-                    </div>
-                  ) : null}
-
-                  {playersOpen && lobby.connected ? (
+                  {auth.user && lobby.connected ? (
                     <div className="carrom-mm-card">
-                      {lobby.players.length === 0 ? (
-                        <p className="carrom-mm-empty">No one else is free right now. Try Find match and wait, or check back soon.</p>
+                      <p className="carrom-mm-empty">
+                        <b>Friends online · {lobby.friends.length}</b>
+                      </p>
+                      {lobby.friends.length === 0 ? (
+                        <p className="carrom-mm-empty">None of your friends are here right now. Host a room and send them the code.</p>
                       ) : (
                         <ul className="carrom-mm-list">
-                          {lobby.players.map((p) => {
+                          {lobby.friends.map((p) => {
                             const pending = lobby.outgoing?.to === p.key;
                             return (
                               <li key={p.key}>
@@ -1328,7 +1310,7 @@ export default function CarromGame({ onFinish }: GameProps) {
                                   <button
                                     type="button"
                                     className="carrom-chip-btn carrom-chip-accent"
-                                    disabled={Boolean(guestWait)}
+                                    disabled={Boolean(guestWait) || Boolean(lobby.outgoing)}
                                     onClick={() => lobby.invite(p)}
                                   >
                                     Invite
@@ -1695,17 +1677,3 @@ export default function CarromGame({ onFinish }: GameProps) {
   );
 }
 
-/** Seconds spent searching, as m:ss. */
-function SearchClock({ since }: { since: number }) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-  const secs = Math.max(0, Math.floor((now - since) / 1000));
-  return (
-    <span className="carrom-mm-clock">
-      {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, "0")}
-    </span>
-  );
-}

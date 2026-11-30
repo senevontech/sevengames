@@ -13,11 +13,16 @@
 
    Once accepted, the inviter / proposer hosts an ordinary 2-player room (see online.ts) and
    sends its code with `go`; the other player joins it. The room then runs the match exactly
-   like a room created with a code. */
+   like a room created with a code.
+
+   Random matching is the main way to play: the online menus start searching by themselves
+   (useAutoMatch in components/OnlineLobby.tsx). Invites are between friends only: an invite
+   from anyone else is declined unseen. */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "../../supabase";
 import { parseAvatar, type AvatarChoice } from "../../lib/avatar";
+import { useFriendIds } from "../../lib/social";
 
 export type LobbyStatus = "idle" | "searching" | "busy";
 
@@ -52,6 +57,8 @@ const clip = (s: unknown, n: number) => (typeof s === "string" ? s.slice(0, n) :
 export type LobbyApi = {
   connected: boolean;
   players: LobbyPlayer[]; // other available players (not you, not your other tabs, not busy)
+  /** the available players who are your friends (the only ones you can invite) */
+  friends: LobbyPlayer[];
   searching: boolean;
   searchSince: number;
   incoming: Invite[];
@@ -105,16 +112,22 @@ export function useCarromLobby(opts: {
     outgoing: null as { id: string; to: string; name: string; at: number } | null,
     proposal: null as { id: string; to: string; name: string; at: number } | null,
     waitingGo: null as Matched | null,
+    // just paired: busy for a moment while the game moves to the room (no second search / invite)
+    matchedAt: 0,
     cooldown: new Map<string, number>(), // player key → don't propose to them before this time
   });
   st.current.available = available;
   const cb = useRef({ onMatched: opts.onMatched, onGo: opts.onGo });
   cb.current = { onMatched: opts.onMatched, onGo: opts.onGo };
+  // invites are between friends only: strangers are matched at random, never invited
+  const friendIds = useFriendIds();
+  const friendsRef = useRef(friendIds);
+  friendsRef.current = friendIds;
   const meRef = useRef({ userId, name, avatar });
   meRef.current = { userId, name, avatar };
 
   const status = (): LobbyStatus =>
-    !st.current.available || st.current.waitingGo ? "busy" : st.current.searching ? "searching" : "idle";
+    !st.current.available || st.current.waitingGo || Date.now() - st.current.matchedAt < 6_000 ? "busy" : st.current.searching ? "searching" : "idle";
 
   const track = useCallback(() => {
     const ch = chRef.current;
@@ -145,6 +158,7 @@ export function useCarromLobby(opts: {
   const matched = useCallback(
     (m: Matched) => {
       stopSearch();
+      st.current.matchedAt = Date.now();
       st.current.outgoing = null;
       setOutgoing(null);
       setIncoming([]);
@@ -222,7 +236,8 @@ export function useCarromLobby(opts: {
       const p = payload as { to: string; from: string; id: string };
       if (p.to !== me) return;
       const sender = playersRef.current.find((x) => x.key === p.from);
-      if (!sender || status() === "busy") {
+      const allowed = !!sender && friendsRef.current.has(sender.userId);
+      if (!sender || !allowed || status() === "busy") {
         send("invite-reply", { to: p.from, id: p.id, accept: false });
         return;
       }
@@ -414,6 +429,8 @@ export function useCarromLobby(opts: {
   );
 
   const findMatch = useCallback(() => {
+    // already paired (moving to the room) or waiting for the host's code: not again
+    if (st.current.waitingGo || Date.now() - st.current.matchedAt < 6_000 || st.current.searching) return;
     cancelInvite();
     const now = Date.now();
     st.current.searching = true;
@@ -438,9 +455,11 @@ export function useCarromLobby(opts: {
     [send],
   );
 
+  const free = players.filter((p) => p.status !== "busy");
   return {
     connected,
-    players: players.filter((p) => p.status !== "busy"),
+    players: free,
+    friends: free.filter((p) => friendIds.has(p.userId)),
     searching,
     searchSince,
     incoming,
