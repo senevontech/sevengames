@@ -53,8 +53,9 @@ const groupName = (g: Group | null) => (g === "solid" ? "Solids" : g === "stripe
 
 /* ---------------- Endless: solo, against the clock (offline) ----------------
    The clock runs all the time. Every ball potted scores and buys time; potting on shot after
-   shot builds a combo (more points, more time). A scratch costs time. Clear the table and a
-   new rack is set up, with a bonus. The run ends when the clock reaches zero. */
+   shot builds a combo (more points, more time), and so does potting several balls in one shot.
+   A scratch costs time. Clear the table and a new rack is set up, with a bonus. The run ends
+   when the clock reaches zero. */
 const ENDLESS = {
   startMs: 60_000,
   /** points per ball, times the combo (up to maxCombo) */
@@ -62,12 +63,15 @@ const ENDLESS = {
   maxCombo: 5,
   /** time per ball potted */
   ballMs: 5_000,
-  /** a combo of 5 (five potting shots in a row, and every 5 after that) adds this */
+  /** potting shots in a row: 3 in a row adds streak3Ms; 5 in a row (and every 5 after) streak5Ms */
+  streak3Ms: 7_000,
   comboEvery: 5,
-  comboMs: 10_000,
+  comboMs: 15_000,
+  /** several balls in one shot: 2 → +5s, 3 → +7s, 4 or more → +60s (on top of the per-ball time) */
+  multiMs: (pots: number) => (pots >= 4 ? 60_000 : pots === 3 ? 7_000 : pots === 2 ? 5_000 : 0),
   scratchMs: 10_000,
   rackPts: 50,
-  rackMs: 15_000,
+  rackMs: 35_000,
 };
 type Run = { score: number; combo: number; streak: number; balls: number; rack: number; endAt: number; pausedAt: number | null; best: number; newBest: boolean };
 const BEST_KEY = "senevon:pool:endless-best";
@@ -454,6 +458,15 @@ export default function PoolGame(_props: GameProps) {
         r.balls += out.pots;
         r.endAt += ms;
         notes.push(`+${pts} · +${ms / 1000}s`);
+      }
+      const multi = out.scratch ? 0 : ENDLESS.multiMs(out.pots);
+      if (multi) {
+        r.endAt += multi;
+        notes.push(`${out.pots} in one shot! +${multi / 1000}s`);
+      }
+      if (r.streak === 3) {
+        r.endAt += ENDLESS.streak3Ms;
+        notes.push(`3 in a row! +${ENDLESS.streak3Ms / 1000}s`);
       }
       if (r.streak > 0 && r.streak % ENDLESS.comboEvery === 0) {
         r.endAt += ENDLESS.comboMs;
@@ -1186,8 +1199,8 @@ export default function PoolGame(_props: GameProps) {
   const endlessCard = (
     <div className="ol-card pl-settings">
       <p className="ol-sub pl-cpu-note">
-        Solo, offline, against the clock. You start with {ENDLESS.startMs / 1000}s: every ball you pot adds {ENDLESS.ballMs / 1000}s, and every {ENDLESS.comboEvery} potting shots in a row add {ENDLESS.comboMs / 1000}s more (the combo also multiplies your points, up to ×{ENDLESS.maxCombo});
-        a scratch costs {ENDLESS.scratchMs / 1000}s. Clear the table for a new rack and a bonus.
+        Solo, offline, against the clock. You start with {ENDLESS.startMs / 1000}s: every ball you pot adds {ENDLESS.ballMs / 1000}s. Pot on 3 shots in a row for +{ENDLESS.streak3Ms / 1000}s, and every {ENDLESS.comboEvery} in a row for +{ENDLESS.comboMs / 1000}s (the combo also multiplies your points, up to ×{ENDLESS.maxCombo}).
+        Two balls in one shot add +{ENDLESS.multiMs(2) / 1000}s, three +{ENDLESS.multiMs(3) / 1000}s, four or more +{ENDLESS.multiMs(4) / 1000}s. A scratch costs {ENDLESS.scratchMs / 1000}s. Clear the table for a new rack and +{ENDLESS.rackMs / 1000}s.
       </p>
       {readBest() > 0 ? (
         <p className="ol-sub">
