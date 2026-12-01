@@ -37,6 +37,7 @@
   stroke: var(--color);
   stroke-width: 2;
   stroke-linejoin: round;
+  stroke-linecap: round; /* event shapes (snowflake arms, ribbons) have open ends */
   opacity: var(--alpha);
   animation: hd-tumble var(--spin-dur) linear var(--delay) infinite var(--spin-dir);
 }

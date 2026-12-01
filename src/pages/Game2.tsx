@@ -206,11 +206,15 @@ function Hero({ game }: { game: Game }) {
   const best = useBestForGame(game.id);
   return (
     <div className="g2-hero" key={game.id}>
-      <h1 className="g2-hero-title">{game.title}</h1>
+      <h1 className="g2-hero-title" title={game.title}>
+        {game.title}
+      </h1>
       <p className="g2-hero-meta">
         {game.category} · {game.difficulty} · ~{game.minutes} min
       </p>
-      <p className="g2-hero-desc">{game.description}</p>
+      <p className="g2-hero-desc" title={game.description}>
+        {game.description}
+      </p>
       <div className="g2-hero-actions">
         {best !== null ? (
           <span className="g2-hero-best">

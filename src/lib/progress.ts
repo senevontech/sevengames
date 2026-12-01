@@ -16,7 +16,7 @@ import { useAuthContext } from "../context/AuthContext";
 import { supabase } from "../supabase";
 
 /** Games that save levels (listed on the Profile page). */
-export const PROGRESS_GAMES = ["arrows"] as const;
+export const PROGRESS_GAMES = ["arrows", "swipeout"] as const;
 
 type Saved = { level: number; updatedAt: number };
 

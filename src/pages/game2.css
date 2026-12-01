@@ -847,13 +847,16 @@
 /* ============================================================
    Hero: the centre game's details
    ============================================================ */
+/* Fixed size: every line has a set height (one-line title and meta, a 2-line description,
+   one row of actions), so swiping between games never moves anything below it. */
 .g2-hero {
   display: flex;
   flex-direction: column;
   align-items: center;
+  box-sizing: border-box;
+  width: min(560px, 100%);
   margin: 0 auto 18px;
   padding: 0 var(--g2-pad);
-  max-width: 560px;
   text-align: center;
   animation: g2-hero-in 0.35s var(--neu-ease) both;
 }
@@ -866,15 +869,27 @@
 }
 
 .g2-hero-title {
+  width: 100%;
+  height: 1.25em;
   margin: 0;
+  overflow: hidden;
   font-size: 24px;
   font-weight: 700;
+  line-height: 1.25;
   letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   color: var(--gs-ink);
 }
 
 .g2-hero-meta {
+  width: 100%;
+  height: 1.5em;
   margin: 4px 0 0;
+  overflow: hidden;
+  line-height: 1.5;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-family: var(--h3-mono);
   font-size: 10.5px;
   letter-spacing: 0.12em;
@@ -891,19 +906,25 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  min-height: 2.9em; /* keeps the layout steady while swiping */
+  width: 100%;
+  height: 2.9em; /* exactly two lines, short or long */
 }
 
 .g2-hero-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap; /* one row always (the "Best" chip never pushes the buttons down) */
   align-items: center;
   justify-content: center;
   gap: 14px;
-  margin-top: 16px;
+  height: 52px;
+  margin-top: 14px;
 }
 
 .g2-hero-best {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 6px;

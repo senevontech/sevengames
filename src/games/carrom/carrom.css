@@ -529,7 +529,7 @@
 
 .carrom-items {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
   gap: 10px;
 }
 
@@ -963,10 +963,41 @@
   margin-top: 2px;
 }
 
-.carrom-item-action .primary-btn {
+/* the card's button fills the card and never spills past it (the game pages give orange
+   buttons a 140px minimum and wide padding, wider than a shop card) */
+.carrom-items .carrom-item-action .primary-btn {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 7px 10px;
   font-size: 12px;
+  line-height: 1.25;
+  white-space: normal;
+  text-align: center;
   text-decoration: none;
+}
+
+.carrom-items .carrom-item {
+  min-width: 0;
+}
+
+/* coin set / board cards: the button sits at the bottom, so every card in a row lines up */
+.carrom-items .carrom-item.is-static {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.carrom-items .carrom-item.is-static .carrom-item-action {
+  margin-top: auto;
+}
+
+/* "✓ Equipped" takes a button's height, so cards stay level */
+.carrom-items .carrom-item-action .carrom-shop-equipped {
+  display: grid;
+  place-items: center;
+  min-height: 32px;
 }
 
 .carrom-item-action .carrom-shop-equipped,

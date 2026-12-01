@@ -10,23 +10,27 @@
     <script>
       (function () {
         var d = document.documentElement;
-        /* Event splash designs: each event's look lives in /events/<id>/ (splash.css + splash.js)
-           and is loaded only while the event is on. Dates are India time, "MM-DD", inclusive.
-           No event today = the default splash, untouched. Preview: ?event=<id> (and &greet=1). */
+        /* The events calendar (one list for the whole site). On an event's dates:
+             - the splash uses /events/<id>/ (splash.css + splash.js), loaded only then;
+             - the home page's drifting shapes use the event's set (src/components/HomeDrift.tsx),
+               read from window.__senevonEvent.
+           Dates are India time, "MM-DD", inclusive. No event today = the default designs, untouched.
+           Preview: ?event=<id> (and &greet=1 for the greeting). */
         var EVENTS = [
           { id: "christmas", from: "12-01", to: "12-25", greet: { from: "12-24", to: "12-25", text: "Merry Christmas" } },
         ];
         var q = location.search, force = /[?&]event=([a-z0-9-]+)/.exec(q);
-        try {
-          if (sessionStorage.getItem("senevon:splash") && !force) d.className += " sp-skip";
-        } catch (e) {}
-        if (d.className.indexOf("sp-skip") >= 0) return;
         var ist = new Date(Date.now() + 330 * 60000);
         var md = ("0" + (ist.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + ist.getUTCDate()).slice(-2);
         var on = function (r) { return r.from <= r.to ? md >= r.from && md <= r.to : md >= r.from || md <= r.to; };
         var ev = null;
         for (var i = 0; i < EVENTS.length; i++) if (force ? EVENTS[i].id === force[1] : on(EVENTS[i])) ev = EVENTS[i];
-        if (!ev) return;
+        // for the app (home page shapes), whether or not the splash shows this time
+        if (ev) window.__senevonEvent = { id: ev.id };
+        try {
+          if (sessionStorage.getItem("senevon:splash") && !force) d.className += " sp-skip";
+        } catch (e) {}
+        if (d.className.indexOf("sp-skip") >= 0 || !ev) return;
         var greet = ev.greet && (force ? /[?&]greet=1/.test(q) : on(ev.greet)) ? ev.greet.text : null;
         window.__spEvent = { id: ev.id, greet: greet, reveal: null };
         d.className += " ev-" + ev.id;

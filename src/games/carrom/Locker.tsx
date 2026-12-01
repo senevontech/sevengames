@@ -191,9 +191,8 @@ export default function CarromLocker({
   };
 
   const tag = (st: ReturnType<typeof stateOf>, shop: Shop) =>
-    st.kind === "equipped" ? (
-      <span className="carrom-item-tag on">Equipped</span>
-    ) : st.kind === "use" ? (
+    // equipped items say so once, under the tag ("✓ Equipped"); the tag says Owned like the others
+    st.kind === "equipped" || st.kind === "use" ? (
       <span className="carrom-item-tag">Owned</span>
     ) : (
       <span className={`carrom-item-tag price${shop.pro ? " pro" : ""}`}>{free ? (

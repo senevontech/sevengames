@@ -1,4 +1,4 @@
-/* Swipeout: menu preview, the race stage (3D canvas + HUD overlays) and results. */
+/* Swipeout: menu preview, level selector, race stage (3D canvas + HUD + virtual joystick) and results. */
 .so-surface {
   max-width: 980px !important;
   width: 100%;
@@ -30,13 +30,98 @@
   z-index: 1;
 }
 
+/* ---------- level selector strip ---------- */
+.so-levels {
+  display: grid;
+  gap: 7px;
+  margin-top: 4px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(127, 127, 127, 0.08);
+}
+.so-levels-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+.so-levels-head span {
+  font-size: 13px;
+  font-weight: 800;
+}
+.so-levels-head small {
+  font-size: 11.5px;
+  opacity: 0.72;
+}
+.so-levels-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.so-lv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 38px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid rgba(127, 127, 127, 0.22);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease;
+}
+.so-lv-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.so-lv-btn.active {
+  color: #fff;
+  border-color: #ff5a5f;
+  background: linear-gradient(180deg, #ff6b6f, #e5484d);
+  box-shadow: 0 4px 12px -4px rgba(255, 90, 95, 0.65);
+}
+.so-lv-btn.is-locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.so-lv-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
 /* ---------- menu preview (plain CSS, no 3D) ---------- */
 .so-preview {
   position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border-radius: 18px;
-  background: linear-gradient(180deg, #8fd3f4 0%, #c8ecfb 60%, #eaf8ff 100%);
+  background: linear-gradient(180deg, #54b2f5 0%, #aee1fa 56%, #1ca7e8 56%, #0d7ab5 100%);
+}
+.so-preview.theme-slime { background: linear-gradient(180deg, #355847 0%, #9be2b8 56%, #5cd62a 56%, #2f8512 100%); }
+.so-preview.theme-candy { background: linear-gradient(180deg, #f072b6 0%, #ffe0f0 56%, #ff85be 56%, #d9468f 100%); }
+.so-preview.theme-ice { background: linear-gradient(180deg, #2b6cb0 0%, #d9f3ff 56%, #45b3e8 56%, #1c6ca1 100%); }
+.so-preview.theme-canyon { background: linear-gradient(180deg, #d95f43 0%, #ffe0b5 56%, #14b8b8 56%, #0c7575 100%); }
+.so-preview.theme-cyber { background: linear-gradient(180deg, #120c2b 0%, #39276b 56%, #1c1345 56%, #0e0729 100%); }
+.so-preview.theme-lava { background: linear-gradient(180deg, #361212 0%, #b84423 56%, #ff4800 56%, #a61e00 100%); }
+.so-preview.theme-crown { background: linear-gradient(180deg, #274799 0%, #f5d0fe 56%, #2b82f6 56%, #184ea8 100%); }
+
+.so-pv-pool {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: 0;
+  height: 44%;
+  background: radial-gradient(circle at 25% 40%, rgba(255, 255, 255, 0.25) 0 8%, transparent 9%),
+    radial-gradient(circle at 75% 65%, rgba(255, 255, 255, 0.2) 0 6%, transparent 7%);
+  opacity: 0.7;
 }
 .so-pv-track {
   position: absolute;
@@ -49,6 +134,7 @@
   background: repeating-linear-gradient(180deg, #ffd166 0 18%, #8fe3cf 18% 36%, #f7aef8 36% 54%);
   border-left: 6px solid #fff;
   border-right: 6px solid #fff;
+  box-shadow: 0 20px 30px rgba(0, 0, 0, 0.25);
 }
 .so-pv-bar {
   position: absolute;
@@ -70,11 +156,21 @@
   border-radius: 4px;
   animation: so-pv-swing 1.6s ease-in-out infinite alternate;
 }
+.so-pv-bumper {
+  position: absolute;
+  width: 9%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, #ff3b7f 65%);
+  box-shadow: 0 0 0 3px #ffe066;
+}
+.so-pv-b1 { left: 20%; top: 44%; }
+.so-pv-b2 { right: 20%; top: 44%; }
 .so-pv-gate {
   position: absolute;
   left: -4%;
   right: -4%;
-  top: 58%;
+  top: 60%;
   height: 3%;
   background: #06d6a0;
 }
@@ -94,7 +190,19 @@
   font-weight: 800;
   letter-spacing: -0.03em;
   color: #fff;
-  text-shadow: 0 3px 0 #ff5a5f, 0 8px 18px rgba(0, 0, 0, 0.18);
+  text-shadow: 0 3px 0 #ff5a5f, 0 8px 18px rgba(0, 0, 0, 0.22);
+}
+.so-pv-badge {
+  position: absolute;
+  right: 5%;
+  top: 9%;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  background: rgba(20, 24, 40, 0.58);
+  backdrop-filter: blur(4px);
 }
 @keyframes so-pv-spin {
   to { transform: rotate(360deg); }
@@ -151,11 +259,17 @@
 .so-chip {
   padding: 6px 11px;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: #fff;
-  background: rgba(20, 24, 40, 0.55);
+  background: rgba(20, 24, 40, 0.56);
+}
+.so-chip-lv {
+  max-width: 190px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .so-chip small {
   margin-left: 2px;
@@ -171,9 +285,13 @@
   border: 0;
   border-radius: 12px;
   color: #fff;
-  background: rgba(20, 24, 40, 0.55);
+  background: rgba(20, 24, 40, 0.56);
   cursor: pointer;
   pointer-events: auto;
+}
+.so-ctrl-btn + .so-icon-btn,
+.so-full-btn {
+  margin-left: 0;
 }
 
 /* where everyone is on the course */
@@ -211,7 +329,7 @@
   margin-left: -5px;
   border: 2px solid #fff;
   border-radius: 50%;
-  transition: left 0.15s linear;
+  transition: left 0.14s linear;
 }
 .so-dot.is-me {
   top: -1px;
@@ -246,16 +364,19 @@
 .so-toast {
   position: absolute;
   left: 50%;
-  top: 30%;
+  top: 28%;
   transform: translateX(-50%);
-  padding: 8px 16px;
+  padding: 8px 18px;
   border-radius: 999px;
-  font-size: 15px;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.01em;
   white-space: nowrap;
   color: #fff;
-  background: rgba(20, 24, 40, 0.7);
+  background: rgba(20, 24, 40, 0.72);
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.45);
   pointer-events: none;
+  animation: so-pop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .so-help {
   position: absolute;
@@ -271,7 +392,7 @@
   font-weight: 700;
   text-align: center;
   color: #fff;
-  background: rgba(20, 24, 40, 0.55);
+  background: rgba(20, 24, 40, 0.58);
   pointer-events: none;
 }
 
@@ -345,6 +466,13 @@
   text-align: center;
   color: #e5484d;
 }
+.so-unlock-note {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+  color: #06b48a;
+}
 
 .so-actions,
 .so-bar {
@@ -405,19 +533,19 @@
     height: min(72dvh, 640px);
     border-radius: 12px;
   }
-  .so-chip { font-size: 12.5px; padding: 5px 9px; }
+  .so-chip { font-size: 12px; padding: 5px 9px; }
+  .so-chip-lv { display: none; }
   .so-legend { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .so-pv-bar, .so-pv-hammer, .so-pv-runner, .so-count { animation: none; }
+  .so-pv-bar, .so-pv-hammer, .so-pv-runner, .so-count, .so-toast { animation: none; }
 }
 html.is-lite .so-pv-bar,
 html.is-lite .so-pv-hammer,
 html.is-lite .so-pv-runner { animation: none; }
 
-/* ---------- full screen (the stage fills the window; real fullscreen where allowed) ---------- */
-.so-full-btn { margin-left: 0; }
+/* ---------- full screen ---------- */
 .so-surface:fullscreen { max-width: none !important; padding: 0; background: #9fd8f5; }
 .so-stage.is-full {
   position: fixed;
@@ -429,89 +557,172 @@ html.is-lite .so-pv-runner { animation: none; }
   border-radius: 0;
 }
 
-/* ---------- on-screen controls (touch devices) ---------- */
+/* ---------- enhanced mobile controls: floating virtual joystick + ergonomic action buttons ---------- */
 .so-pad {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
+  top: 48%;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  padding: 0 max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  padding: 0 max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   pointer-events: none;
 }
-.so-pad-steer,
+
+.so-joy-zone {
+  position: relative;
+  width: 48%;
+  height: 100%;
+  min-height: 132px;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.so-joy-base {
+  position: absolute;
+  left: 22px;
+  bottom: 10px;
+  width: 106px;
+  height: 106px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  background: rgba(20, 24, 40, 0.28);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition: border-color 0.1s ease, background 0.1s ease;
+}
+.so-joy-zone.is-active .so-joy-base {
+  border-color: rgba(255, 255, 255, 0.85);
+  background: rgba(20, 24, 40, 0.48);
+}
+.so-joy-arrows {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 11px;
+  font-size: 20px;
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.55);
+}
+.so-joy-knob {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #d7e2f5);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: transform 0.04s linear;
+}
+.so-joy-zone.is-active .so-joy-knob {
+  background: radial-gradient(circle at 35% 30%, #ffffff, #ff8589);
+}
+
 .so-pad-act {
   display: flex;
   align-items: flex-end;
   gap: 12px;
+  padding-bottom: 10px;
   pointer-events: none;
 }
 .so-pb {
-  display: grid;
-  place-items: center;
-  width: 68px;
-  height: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 66px;
+  height: 66px;
   padding: 0;
   border: 2px solid rgba(255, 255, 255, 0.65);
   border-radius: 50%;
   color: #fff;
-  background: rgba(20, 24, 40, 0.38);
+  background: rgba(20, 24, 40, 0.42);
   pointer-events: auto;
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   -webkit-user-select: none;
-  transition: transform 0.08s ease, background 0.08s ease;
+  transition: transform 0.07s ease, background 0.07s ease;
 }
+.so-pb span {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.9;
+}
+.so-pb.is-held,
 .so-pb:active {
-  transform: scale(0.92);
-  background: rgba(20, 24, 40, 0.6);
+  transform: scale(0.91);
+  background: rgba(20, 24, 40, 0.7);
 }
 .so-pb-jump {
-  width: 84px;
-  height: 84px;
-  background: rgba(255, 90, 95, 0.6);
+  width: 86px;
+  height: 86px;
+  background: linear-gradient(180deg, rgba(255, 107, 111, 0.78), rgba(229, 72, 77, 0.78));
+  box-shadow: 0 6px 16px rgba(229, 72, 77, 0.35);
 }
-.so-pb-jump:active { background: rgba(229, 72, 77, 0.85); }
+.so-pb-jump.is-held,
+.so-pb-jump:active {
+  background: linear-gradient(180deg, #ff6b6f, #e5484d);
+}
 .so-pb-duck {
-  width: 58px;
-  height: 58px;
+  width: 62px;
+  height: 62px;
   margin-bottom: 4px;
+  background: rgba(30, 175, 165, 0.52);
 }
-/* buttons on: lift the hint above them */
-.so-stage.has-pad .so-help { bottom: 112px; }
+.so-pb-duck.is-held,
+.so-pb-duck:active {
+  background: rgba(18, 155, 145, 0.85);
+}
+
+.so-stage.has-pad .so-help { bottom: 132px; }
 
 /* split screen: each player's set sits in their own half */
 @media (orientation: portrait) {
-  .so-pad-0 { top: 0; bottom: 50%; } /* player 1 plays the top half */
+  .so-pad-0 { top: 0; bottom: 50%; }
+  .so-pad-1 { top: 50%; bottom: 0; }
+  .so-pad-0 .so-joy-base,
+  .so-pad-1 .so-joy-base { width: 88px; height: 88px; left: 12px; }
+  .so-pad-0 .so-joy-knob,
+  .so-pad-1 .so-joy-knob { width: 40px; height: 40px; }
 }
 @media (orientation: landscape) {
-  .so-pad-0 { right: 50%; }
-  .so-pad-1 { left: 50%; }
-  .so-pad-0 .so-pb, .so-pad-1 .so-pb { width: 58px; height: 58px; }
-  .so-pad-0 .so-pb-jump, .so-pad-1 .so-pb-jump { width: 70px; height: 70px; }
+  .so-pad-0 { right: 50%; top: 38%; }
+  .so-pad-1 { left: 50%; top: 38%; }
+  .so-pad-0 .so-joy-base,
+  .so-pad-1 .so-joy-base { width: 84px; height: 84px; left: 10px; }
+  .so-pad-0 .so-joy-knob,
+  .so-pad-1 .so-joy-knob { width: 38px; height: 38px; }
+  .so-pad-0 .so-pb, .so-pad-1 .so-pb { width: 54px; height: 54px; }
+  .so-pad-0 .so-pb-jump, .so-pad-1 .so-pb-jump { width: 68px; height: 68px; }
 }
 
-/* phones: the race takes the whole width and as much height as possible */
+/* phones: full width & tall stage */
 @media (max-width: 760px) {
   .so-surface.so-racing { gap: 6px !important; }
   .so-stage {
-    height: calc(100dvh - 150px);
+    height: calc(100dvh - 146px);
     max-height: none;
     min-height: 300px;
     border-radius: 12px;
   }
   .so-progress { top: 50px; left: 12px; right: 12px; }
   .so-hud { top: 8px; left: 8px; right: 8px; }
-  .so-toast { font-size: 13.5px; top: 24%; }
+  .so-toast { font-size: 14px; top: 24%; }
   .so-help { font-size: 11.5px; }
 }
 @media (max-height: 480px) and (orientation: landscape) {
-  .so-stage { height: calc(100dvh - 70px); }
-  .so-pb { width: 56px; height: 56px; }
-  .so-pb-jump { width: 68px; height: 68px; }
-  .so-stage.has-pad .so-help { bottom: 86px; }
+  .so-stage { height: calc(100dvh - 68px); }
+  .so-joy-base { width: 88px; height: 88px; }
+  .so-joy-knob { width: 40px; height: 40px; }
+  .so-pb { width: 54px; height: 54px; }
+  .so-pb-jump { width: 70px; height: 70px; }
+  .so-stage.has-pad .so-help { bottom: 98px; }
   .so-bar { display: none; }
 }
