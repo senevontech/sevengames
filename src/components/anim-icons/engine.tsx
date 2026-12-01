@@ -146,6 +146,7 @@ const R: Record<string, Recipe> = {
   Trophy: { svg: { y: [0, -2.5, 0, -1, 0], rotate: [0, -7, 6, 0] }, origin: [0.5, 1], dur: 0.7 },
   Tv: { parts: { 0: { rotate: [0, -14, 12, 0] } }, partOrigin: { 0: [0.5, 1] } },
   Type: pop,
+  Waves: { svg: { x: [0, -1.5, 1.5, 0] } },
   UserPlus: { parts: { 2: { scale: [1, 1.5, 1] }, 3: { scale: [1, 1.5, 1] }, 1: { y: [0, -1.5, 0] } } },
   UserRound: { parts: { 0: { y: [0, -1.6, 0] } } },
   Users: { parts: { 1: { x: [0, 1.6, 0] }, 2: { x: [0, 1.6, 0] }, 3: { y: [0, -1.4, 0] } } },

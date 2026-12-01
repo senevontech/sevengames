@@ -564,6 +564,17 @@ export const games: Game[] = [
     accent: "#7b5cff",
     description: "Draw anything and press Play: every line becomes music. Each colour is an instrument, higher is higher. Pick a tempo, a scale, a beat. A new prompt every day: post your song, like and remix others.",
   },
+  {
+    id: "cocoland",
+    title: "CocoLand",
+    category: "Action",
+    kind: "iframe",
+    embedUrl: "https://cocoland.onrender.com",
+    difficulty: "Medium",
+    minutes: 8,
+    accent: "#1fb5a8",
+    description: "Lake Crossing in 3D: hop across stones, drifting rafts and sinking tide stones while lake monsters strike from below. Race, Respawn Rush, Last Survivor or Co-op across five lakes, with friends online.",
+  },
 ];
 
 export function getGame(id: string | undefined): Game | undefined {

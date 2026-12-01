@@ -105,6 +105,7 @@ import {
   Trophy as S_Trophy,
   Tv as S_Tv,
   Type as S_Type,
+  Waves as S_Waves,
   UserPlus as S_UserPlus,
   UserRound as S_UserRound,
   Users as S_Users,
@@ -281,6 +282,7 @@ export const TrainFront = make("TrainFront", S_TrainFront);
 export const Trophy = make("Trophy", S_Trophy);
 export const Tv = make("Tv", S_Tv);
 export const Type = make("Type", S_Type);
+export const Waves = make("Waves", S_Waves);
 export const UserPlus = make("UserPlus", S_UserPlus);
 export const UserRound = make("UserRound", S_UserRound);
 export const Users = make("Users", S_Users);

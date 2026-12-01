@@ -29,6 +29,7 @@ import {
   Puzzle,
   Target,
   TrainFront,
+  Waves,
   Trophy,
   Type,
   Wind,
@@ -73,6 +74,7 @@ const byId: Record<string, LucideIcon> = {
   "yat-c": Building2,
   infitunnel: Orbit,
   publicport: TrainFront,
+  cocoland: Waves,
   "pov-cricket": Trophy,
 };
 
