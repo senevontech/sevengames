@@ -23,7 +23,7 @@ alter table public.game_signin_codes enable row level security;
 -- Games allowed to receive a sign-in (keep in sync with `signIn: true` in src/catalog.ts).
 create or replace function public._game_signin_allowed(p_game text)
 returns boolean language sql immutable as $$
-  select p_game in ('droiddoom')
+  select p_game in ('droiddoom', 'cocoland')
 $$;
 
 create or replace function public.create_game_signin(p_game text)

@@ -7,13 +7,13 @@
 //
 // Secrets (`supabase secrets set …`):
 //   GAME_SIGNIN_ORIGINS   optional, comma-separated sites allowed to call this from a browser
-//                         (default https://droiddoom.onrender.com)
+//                         (default: DroidDoom's and CocoLand's sites)
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are injected automatically.
 // Deploy with:  supabase functions deploy game-signin --no-verify-jwt
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const ORIGINS = (Deno.env.get("GAME_SIGNIN_ORIGINS") ?? "https://droiddoom.onrender.com")
+const ORIGINS = (Deno.env.get("GAME_SIGNIN_ORIGINS") ?? "https://droiddoom.onrender.com,https://cocoland.onrender.com")
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean);

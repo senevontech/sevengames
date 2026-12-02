@@ -570,6 +570,7 @@ export const games: Game[] = [
     category: "Action",
     kind: "iframe",
     embedUrl: "https://cocoland.onrender.com",
+    signIn: true,
     difficulty: "Medium",
     minutes: 8,
     accent: "#1fb5a8",
