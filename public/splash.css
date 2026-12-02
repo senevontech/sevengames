@@ -39,16 +39,22 @@ html:not(.sp-skip):not(.sp-gone):not(.sp-reveal) #root { visibility: hidden; }
 /* ---------- giant watermark word ---------- */
 .sp-word {
   position: absolute;
-  left: -0.04em;
-  top: -0.2em;
-  font-size: 17.5vw;
+  left: clamp(20px, 4vw, 48px);
+  top: clamp(12px, 3vh, 32px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: 15.5vw;
   font-weight: 700;
-  line-height: 1;
+  line-height: 0.92;
   letter-spacing: -0.03em;
   white-space: nowrap;
-  color: rgba(110, 35, 0, 0.09);
+  color: rgba(110, 35, 0, 0.13);
   animation: sp-fade 0.9s ease both;
 }
+/* "Reimagining" small on top, "Web Gaming" big below, both on the left edge */
+.sp-word-sm { font-size: 0.4em; letter-spacing: -0.02em; margin-bottom: 0.08em; }
+.sp-word-lg { font-size: 1em; }
 
 /* ---------- brand, bottom-left ---------- */
 .sp-brand {
@@ -174,11 +180,14 @@ html:not(.sp-skip):not(.sp-gone):not(.sp-reveal) #root { visibility: hidden; }
 /* ---------- portrait: word runs down the left edge, ring centred ---------- */
 @media (orientation: portrait) {
   .sp-word {
-    writing-mode: vertical-rl;
-    top: -0.05em;
-    left: -0.16em;
-    font-size: 31vw;
+    /* horizontal, stacked at the top: "Reimagining" / "Web" / "Gaming", fitted to the width */
+    top: clamp(16px, 3vh, 32px);
+    left: 16px;
+    right: 16px;
+    font-size: min(23vw, 13vh);
+    line-height: 0.9;
   }
+  .sp-word-lg { white-space: normal; width: min-content; }
   .sp-ring {
     --size: min(62vw, 46vh);
     right: auto;
