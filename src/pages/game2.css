@@ -122,26 +122,28 @@
 }
 
 /* The current page's button (NavLink .active; categories on a category page) and an open
-   menu / window: a 30% orange tint, pressed into the surface */
+   menu / window: a flat soft peach disc (no shadow), the icon in the normal ink */
 .gs.g2 :is(.gs-icon-btn, .gs-home).active,
 .gs.g2 .gs-icon-btn[aria-expanded="true"],
 .gs.g2 .gs-search.is-open .gs-icon-btn {
   opacity: 1;
-  background: color-mix(in srgb, var(--neu-accent) 30%, var(--neu-bg));
-  box-shadow: var(--neu-press);
-  color: var(--neu-accent);
+  background: color-mix(in srgb, var(--neu-accent) 20%, #fff);
+  box-shadow: none;
+  color: var(--gs-ink);
 }
 
-.gs.g2[data-theme="light"] :is(.gs-icon-btn, .gs-home).active,
-.gs.g2[data-theme="light"] .gs-icon-btn[aria-expanded="true"],
-.gs.g2[data-theme="light"] .gs-search.is-open .gs-icon-btn {
-  color: #b84600; /* the light accent is too faint on its own tint */
+/* dark mode: a deeper tint, so the disc still reads as orange on the dark bar */
+.gs.g2:not([data-theme="light"]) :is(.gs-icon-btn, .gs-home).active,
+.gs.g2:not([data-theme="light"]) .gs-icon-btn[aria-expanded="true"],
+.gs.g2:not([data-theme="light"]) .gs-search.is-open .gs-icon-btn {
+  background: color-mix(in srgb, var(--neu-accent) 30%, var(--neu-bg));
 }
 
 @media (hover: hover) {
   .gs.g2 :is(.gs-icon-btn, .gs-home).active:hover {
-    box-shadow: var(--neu-press);
-    transform: scale(0.97);
+    box-shadow: none;
+    transform: none;
+    color: var(--gs-ink);
   }
 }
 

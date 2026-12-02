@@ -1,0 +1,122 @@
+/* Home headline (HomeTagline.tsx). Every rule has two classes (.ht + its own) so the page's
+   one-class reset (`.h3 *`, zeroes padding / margin and loads later) can't undo it, whatever
+   the page around it is. Sizes follow the design
+   (85px / 65px on wide screens) and scale down together on narrow ones. */
+.ht.ht {
+  --ht-dyn: min(85px, 11.2vw);
+  --ht-fix: calc(var(--ht-dyn) * 0.765); /* 65 / 85 */
+  padding: 0 var(--g2-pad, 16px);
+  margin: 0 0 clamp(10px, 2vw, 22px);
+  font-family: "Onest", -apple-system, "Segoe UI", sans-serif;
+  font-weight: 600;
+  user-select: none;
+}
+
+.ht .ht-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* the rotating phrase: Onest SemiBold 85, −6%, #A1A1A1; both words share one grid cell, and the
+   line has a fixed height so nothing below moves */
+.ht .ht-dyn {
+  display: grid;
+  height: 1.18em;
+  margin: 0;
+  font-size: var(--ht-dyn);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.06em;
+  color: #a1a1a1;
+}
+.ht .ht-word {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+.ht .ht-in {
+  animation: ht-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ht .ht-out {
+  animation: ht-out 0.55s ease both;
+}
+@keyframes ht-in {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translate3d(0, 0.05em, 0) scale(0.98);
+  }
+}
+@keyframes ht-out {
+  to {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translate3d(0, -0.05em, 0) scale(1.02);
+  }
+}
+
+/* "Redefined": Onest SemiBold 65, −3%, #FF8B42, with the progressive blur stack */
+.ht .ht-fixed {
+  position: relative;
+  width: max-content;
+  height: 1.2em;
+  margin: -0.06em 0 0;
+  font-size: var(--ht-fix);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: #ff8b42;
+}
+.ht .ht-size {
+  visibility: hidden;
+  white-space: nowrap;
+}
+/* each copy sits exactly over the text; its box is padded so the blur can spread past the
+   letters (down and to the sides) without being clipped by its mask */
+.ht .ht-layer {
+  position: absolute;
+  top: 0;
+  left: -0.6em;
+  padding: 0 0.6em 0.9em;
+  white-space: nowrap;
+  pointer-events: none;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* dark theme: a slightly lighter grey so the phrase keeps the same contrast */
+.gs-on-dark .ht .ht-dyn,
+[data-theme="dark"] .ht .ht-dyn {
+  color: #8d8f96;
+}
+
+/* lite mode: the phrase just fades (no blur animation) */
+html.is-lite .ht .ht-in {
+  animation-name: ht-fade-in;
+}
+html.is-lite .ht .ht-out {
+  animation-name: ht-fade-out;
+}
+@keyframes ht-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ht-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ht .ht-in {
+    animation: none;
+  }
+  .ht .ht-out {
+    display: none;
+  }
+}

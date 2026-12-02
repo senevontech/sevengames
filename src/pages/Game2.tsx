@@ -29,6 +29,7 @@ import { byPopularity, usePopularIds } from "../lib/popular";
 
 /** The main carousel moves on to the next game this often (until the player touches it). */
 const AUTOPLAY_MS = 2500;
+import HomeTagline from "../components/HomeTagline";
 import "./home3.css";
 import "./games-globe.css";
 import "./game2.css";
@@ -338,6 +339,9 @@ export default function Game2() {
       </GamesNav>
 
       <main className="g2-main">
+        {/* the headline: a rotating phrase over "Redefined" */}
+        <HomeTagline />
+
         {/* 0. Favourites */}
         {favorites.length ? (
           <section className="g2-section" aria-labelledby="g2-favs">
