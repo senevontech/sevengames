@@ -12,6 +12,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { Sky } from "three/examples/jsm/objects/Sky.js";
 import { animateCharacter, buildCharacter, createCharAssets, disposeCharAssets, type RunnerRig } from "./characters";
+import { disposeClay, loadClayman, makeClay, poseClay, type Clay } from "./clayman";
 import {
   DOOR_W,
   DOORS,
@@ -393,6 +394,9 @@ export class RaceScene {
   private views: number[] = [0];
   private secs: SecView[] = [];
   private runners: RunnerRig[] = [];
+  /** players shown as the clay man (swapped in once the model has loaded) */
+  private clay: (Clay | null)[] = [];
+  private disposed = false;
   private charAssets: ReturnType<typeof createCharAssets>;
   private sun: THREE.DirectionalLight;
   private sunDir = new THREE.Vector3();
@@ -474,6 +478,27 @@ export class RaceScene {
     this.buildEnvironment();
     this.charAssets = createCharAssets(lite);
     looks.forEach((l, i) => this.runners.push(buildCharacter(this.charAssets, this.scene, l, i, this.shadows)));
+    // every runner (players and Senevi bots alike) becomes a clay man in their own colour once
+    // the model arrives; until then, or if it can't load, the built-in mascots run
+    this.clay = looks.map(() => null);
+    loadClayman()
+      .then((gltf) => {
+        if (this.disposed) return;
+        looks.forEach((l, i) => {
+          const v = this.runners[i];
+          const c = makeClay(gltf, l.color, lite, this.shadows);
+          v.body.visible = false;
+          v.feet.forEach((f) => (f.visible = false));
+          // keep the dizzy stars and sweat drops (they live on the hidden mascot body)
+          v.g.add(v.stars, v.sweat);
+          v.stars.position.y += 0.18;
+          v.g.add(c.root);
+          this.clay[i] = c;
+        });
+      })
+      .catch(() => {
+        /* offline / blocked: keep the mascots */
+      });
 
     const maxP = lite ? 28 : 88;
     const pGeo = this.g("pGeo", () => new THREE.IcosahedronGeometry(0.18, lite ? 0 : 1));
@@ -1525,7 +1550,11 @@ export class RaceScene {
       for (const d of s.dyn) this.updateDyn(d, wt, world, dt);
     }
 
-    list.forEach((r, i) => animateCharacter(this.runners[i], r, t, dt, this.charAssets.ledFaces));
+    list.forEach((r, i) => {
+      animateCharacter(this.runners[i], r, t, dt, this.charAssets.ledFaces);
+      const c = this.clay[i];
+      if (c) poseClay(c, r, t, dt, this.runners[i].phase);
+    });
     this.stepParticles(dt);
 
     const split = this.views.length === 2;
@@ -1687,6 +1716,8 @@ export class RaceScene {
   }
 
   dispose() {
+    this.disposed = true;
+    this.clay.forEach((c) => c && disposeClay(c));
     disposeCharAssets(this.charAssets);
     this.geos.forEach((g) => g.dispose());
     this.mats.forEach((m) => m.dispose());

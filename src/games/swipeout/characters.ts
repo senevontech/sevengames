@@ -664,24 +664,28 @@ export function buildCharacter(
       x.textAlign = "center";
       x.textBaseline = "middle";
       const name = l.name.length > 14 ? `${l.name.slice(0, 13)}…` : l.name;
-      const w = Math.min(248, x.measureText(name).width + 44);
-      x.fillStyle = "rgba(18,22,34,0.68)";
-      x.beginPath();
-      x.roundRect(128 - w / 2, 10, w, 44, 22);
-      x.fill();
-      x.fillStyle = l.color;
-      x.beginPath();
-      x.arc(128 - w / 2 + 18, 32, 7, 0, Math.PI * 2);
-      x.fill();
+      // no background: white letters with a thin dark outline (readable on any floor or sky),
+      // and a small dot in the runner's colour
+      const w = Math.min(248, x.measureText(name).width + 24);
+      x.lineJoin = "round";
+      x.lineWidth = 6;
+      x.strokeStyle = "rgba(10,12,20,0.75)";
+      x.strokeText(name, 128 + 8, 33);
       x.fillStyle = "#ffffff";
       x.fillText(name, 128 + 8, 33);
+      x.beginPath();
+      x.arc(128 - w / 2 + 6, 32, 7, 0, Math.PI * 2);
+      x.fillStyle = l.color;
+      x.fill();
+      x.lineWidth = 3;
+      x.stroke();
     });
     assets.textures.push(tex);
     const sm = new THREE.SpriteMaterial({ map: tex, depthWrite: false });
     assets.mats.set(`label-${i}`, sm);
     const label = new THREE.Sprite(sm);
-    label.scale.set(2, 0.5, 1);
-    label.position.y = 2.3;
+    label.scale.set(1.3, 0.325, 1); // ~35% smaller than before
+    label.position.y = 2.05;
     g.add(label);
   }
 
