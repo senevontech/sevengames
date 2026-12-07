@@ -1,4 +1,5 @@
-/* Swipeout: the clay-man runner (public/models/swipeout/runner.glb = CocoLand's player-clayman.glb).
+/* Swipeout: the clay-man runner (public/models/swipeout/runner.glb = CocoLand's player-clayman.glb,
+   the normal-build version from player-clayman-normal.blend).
 
    A rigged clay figure: one skinned body on a 42-bone skeleton, googly eyes (EyeL/R with PupilL/R
    inside) and a tongue on the jaw. It has no animation clips: every move is posed in code from the
