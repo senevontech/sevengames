@@ -17,6 +17,9 @@ const Profile = lazy(() => import("./pages/Profile"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 const LegalPage = lazy(() => import("./pages/LegalPage"));
 const About = lazy(() => import("./pages/About"));
+const GuidePage = lazy(() => import("./pages/GuidePage").then((m) => ({ default: m.GuidePage })));
+const GuidesIndex = lazy(() => import("./pages/GuidePage").then((m) => ({ default: m.GuidesIndex })));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
 const ConnectGame = lazy(() => import("./pages/ConnectGame"));
 const Admin = lazy(() => import("./pages/admin/Admin"));
 const TokensPage = lazy(() => import("./pages/TokensPage"));
@@ -31,6 +34,7 @@ const AdFreePromo = lazy(() => import("./components/AdFreePromo"));
 // small toast when a gift / friend request / new follower arrives live (the bell holds them all)
 const NotifToast = lazy(() => import("./components/NotifToast"));
 import Celebrations from "./components/Celebrations";
+import RobotsMeta from "./components/RobotsMeta";
 
 /** /tokens → /chips, keeping ?query and #hash */
 function ToChips() {
@@ -73,6 +77,9 @@ const SOFT_PAGES: [string, ReactNode][] = [
   ["/terms", <LegalPage doc="terms" />],
   ["/refunds", <LegalPage doc="refunds" />],
   ["/about", <About />],
+  ["/guides", <GuidesIndex />],
+  ["/guide/:id", <GuidePage />],
+  ["/contact", <ContactPage />],
   ["/connect/:id", <ConnectGame />],
   ["/leaderboards", <Leaderboards />],
   ["/player/:id", <PlayerPage />],
@@ -164,6 +171,7 @@ export default function App() {
         <Celebrations />
       </Suspense>
       <ShopProvider>
+      <RobotsMeta />
       <RouterRoutes>
         <Route
           path="/admin/*"

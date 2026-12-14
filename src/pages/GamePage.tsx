@@ -14,6 +14,7 @@ import { HowToPlayButton } from "../components/HowToPlay";
 import { useShop } from "../lib/shop";
 import { GamePoster } from "../components/GamePoster";
 import { getGame, scoreLabel } from "../catalog";
+import { GUIDES } from "../content/guides";
 import { engines, previews } from "../games";
 import { useAuthContext } from "../context/AuthContext";
 import { useLeaderboard, useSaveScore } from "../lib/scores";
@@ -317,7 +318,17 @@ export default function GamePage() {
             ) : null}
             {best !== null ? <li className="gp-chip-best">Best: {best}</li> : null}
           </ul>
-          <p className="hero-sub">{game.description}</p>
+          <p className="hero-sub">
+            {game.description}
+            {GUIDES[game.id] ? (
+              <>
+                {" "}
+                <Link className="gp-guide-link" to={`/guide/${encodeURIComponent(game.id)}`}>
+                  Full guide
+                </Link>
+              </>
+            ) : null}
+          </p>
         </div>
         <div className="gp-modes gp-actions" role="group" aria-label="Game controls">
           <button type="button" className={full ? "active" : ""} aria-pressed={full} onClick={enterFull} title="Full screen (F)">

@@ -2,7 +2,8 @@
  * Privacy policy, Terms of use and Refund policy: the one source for the /privacy, /terms and
  * /refunds pages (LegalPage.tsx) and for the copy sent for legal review (scripts/legal-md.mjs).
  *
- * BEFORE PUBLISHING: fill every [TO FILL …] / [TO CONFIRM …] (most are in CO below), have an
+ * Still to add when known (see CO): the registered legal entity, its address, a Grievance Officer's
+ * name and a direct email; until then everything points to the Contact page (/contact). Have an
  * Indian advocate review the text, and bump UPDATED. The pages highlight anything still unfilled.
  *
  * Inline markup in the strings: **bold** and [link text](/path or mailto:…).
@@ -11,37 +12,28 @@
 /** The business details used throughout. Fill these once. */
 export const CO = {
   brand: "Senevon Game Studio",
-  legalName: "[TO FILL: registered legal name, e.g. Senevon … Private Limited]",
-  entity: "[TO FILL: company / LLP / proprietorship, with CIN / LLPIN, and GSTIN if registered]",
-  address: "[TO FILL: registered office address]",
+  legalName: "Senevon Game Studio",
   site: "games.senevon.in",
   app: "Senevon Games (Android app, com.senevon.games)",
-  email: "[TO FILL: support email]",
-  privacyEmail: "[TO FILL: privacy / data-rights email]",
-  grievanceName: "[TO FILL: Grievance Officer's name]",
-  grievanceEmail: "[TO FILL: Grievance Officer's email]",
-  grievancePhone: "[TO FILL: Grievance Officer's phone (optional)]",
-  courtsCity: "[TO FILL: city of the registered office]",
-  dataRegion: "[TO CONFIRM: region of the Supabase project, e.g. Mumbai (ap-south-1)]",
-  hosting: "[TO CONFIRM: website host, e.g. Vercel / Netlify / Cloudflare]",
+  /** how to reach us (no public email address yet: the contact form) */
+  email: "our [Contact page](/contact)",
+  privacyEmail: "our [Contact page](/contact) (topic: \"Privacy or my data\")",
+  courtsCity: "India",
 };
 
-export const UPDATED = "[TO FILL: date of publishing]";
+export const UPDATED = "14 December 2026";
 
 export type Block = string | { list: string[] };
 export type Section = { id: string; h: string; blocks: Block[] };
 export type LegalDoc = { slug: "privacy" | "terms" | "refunds"; title: string; intro: Block[]; sections: Section[] };
 
-const WHO = `${CO.brand} is operated by ${CO.legalName}, ${CO.entity}, having its registered office at ${CO.address} ("**${CO.brand}**", "**we**", "**us**", "**our**")`;
+const WHO = `This service is run by ${CO.brand} ("**${CO.brand}**", "**we**", "**us**", "**our**")`;
 
 const GRIEVANCE: Block[] = [
   "In line with the Information Technology Act, 2000, the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021 and the Digital Personal Data Protection Act, 2023, our Grievance Officer is:",
   {
     list: [
-      `**Name:** ${CO.grievanceName}`,
-      `**Email:** ${CO.grievanceEmail}`,
-      `**Phone:** ${CO.grievancePhone}`,
-      `**Address:** ${CO.address}`,
+      `**How to reach them:** ${CO.email}, choosing the topic "Privacy or my data" or "Report a player or content". Messages are read by our Grievance Officer.`,
     ],
   },
   "Please include your account email or player name and enough detail for us to find the issue. We acknowledge complaints within **24 hours** and aim to resolve them within **15 days** of receipt. Requests to remove content that exposes a person's private area, shows them in sexual content or impersonates them are acted on within 24 hours.",
@@ -105,7 +97,7 @@ export const PRIVACY: LegalDoc = {
         "We do not sell or rent personal data. We share it only with:",
         {
           list: [
-            `**Service providers (Data Processors)** who work for us under contract: Supabase (database, sign-in and storage), ${CO.hosting} (website hosting), Google (Sign in with Google, Google Fonts, AdSense and AdMob), Razorpay (payments on the website) and Google Play (purchases in the app).`,
+            `**Service providers (Data Processors)** who work for us under contract: Supabase (database, sign-in and storage), our website host, Google (Sign in with Google, Google Fonts, AdSense and AdMob), Razorpay (payments on the website) and Google Play (purchases in the app).`,
             "**Other players**, only as described in section 4.",
             "**Embedded games:** a few games are provided by other studios and shown inside our pages. While you play them, those studios may collect data under their own privacy policies.",
             "**Authorities**, when required by law, a court order or a lawful request from a government agency, or to protect the rights, property or safety of our players, the public or us.",
@@ -128,7 +120,7 @@ export const PRIVACY: LegalDoc = {
       h: "7. Children",
       blocks: [
         "Under the DPDP Act anyone under 18 is a child. Children may play as guests. **A child may create an account only with the verifiable consent of a parent or lawful guardian**, which we ask for before the account is created. The parent or guardian accepts our Terms of use on the child's behalf and is responsible for the child's use of the Service, including any purchases.",
-        "For child accounts we do not track or monitor behaviour for advertising, we do not show personalised ads, and we do not process data in a way likely to harm the child's well-being. A parent or guardian can ask us at any time to see, correct or delete their child's data, or withdraw consent, by writing to " +
+        "For child accounts we do not track or monitor behaviour for advertising, we do not show personalised ads, and we do not process data in a way likely to harm the child's well-being. A parent or guardian can ask us at any time to see, correct or delete their child's data, or withdraw consent, through " +
           CO.privacyEmail +
           ". If we learn that a child's account was created without parental consent, we will delete it.",
       ],
@@ -143,7 +135,7 @@ export const PRIVACY: LegalDoc = {
             "**Purchase, payment and chip records:** kept for as long as tax, accounting and other laws require (generally up to 8 years), then deleted.",
             "**Security and access logs:** kept for at least one year, as required by law, then deleted.",
             "**Friend messages:** the last 100 per pair of friends; older ones are deleted automatically.",
-            "**Usage statistics:** [TO CONFIRM: e.g. up to 24 months], after which only totals without the visitor ID are kept.",
+            "**Usage statistics:** up to 24 months, after which only totals without the visitor ID are kept.",
             "**Messages to us and business enquiries:** up to 3 years after the last contact.",
           ],
         },
@@ -155,7 +147,7 @@ export const PRIVACY: LegalDoc = {
       h: "9. Security and where your data is stored",
       blocks: [
         "We use reasonable security safeguards: encrypted connections (HTTPS), access rules in our database so each player can read only what they are allowed to, limited staff access, and logging of access. No system is perfectly secure; if a personal data breach happens, we will inform affected users and the Data Protection Board of India as the law requires.",
-        `Our database is hosted by Supabase in ${CO.dataRegion}. Some of our providers (such as Google) may process data outside India. We transfer personal data outside India only as permitted by the DPDP Act, and never to a country the Government of India has restricted.`,
+        `Our database is hosted by Supabase. Some of our providers (such as Google) may process data outside India. We transfer personal data outside India only as permitted by the DPDP Act, and never to a country the Government of India has restricted.`,
       ],
     },
     {
@@ -172,7 +164,7 @@ export const PRIVACY: LegalDoc = {
             "**Nominate** a person to exercise your rights if you die or become unable to.",
           ],
         },
-        `You can change your display name and avatar in your profile, and delete your account [TO CONFIRM: in Profile → Delete account]. For anything else, write to ${CO.privacyEmail} from your account email. We may ask you to confirm your identity. We respond within 30 days at most.`,
+        `You can change your display name and avatar in your profile, and ask us to delete your account. For that and anything else, write to us through ${CO.privacyEmail} using your account email. We may ask you to confirm your identity. We respond within 30 days at most.`,
         "If you are not satisfied with our response, you may complain to the **Data Protection Board of India** after using our grievance process.",
         "If you live outside India, you may have additional rights under your local law (for example, in the EU or UK). Write to us and we will help.",
       ],
@@ -349,7 +341,7 @@ export const TERMS: LegalDoc = {
       id: "law",
       h: "14. Governing law and disputes",
       blocks: [
-        `These Terms are governed by the laws of India. Please first contact our Grievance Officer so we can try to resolve any dispute informally within 30 days. If it is not resolved, the courts at ${CO.courtsCity} have exclusive jurisdiction, without affecting your right to approach a consumer commission under the Consumer Protection Act, 2019.`,
+        `These Terms are governed by the laws of India. Please first contact our Grievance Officer so we can try to resolve any dispute informally within 30 days. If it is not resolved, the competent courts in ${CO.courtsCity} have jurisdiction, without affecting your right to approach a consumer commission under the Consumer Protection Act, 2019.`,
       ],
     },
     { id: "grievance", h: "15. Grievance Officer and contact", blocks: [...GRIEVANCE, `For general questions: ${CO.email}.`] },
@@ -379,7 +371,7 @@ export const REFUNDS: LegalDoc = {
   slug: "refunds",
   title: "Refund and cancellation policy",
   intro: [
-    `This policy covers payments to ${CO.brand} (${CO.legalName}) for chip packs, Plus and ad-free passes on ${CO.site} and in the ${CO.app}. It forms part of our [Terms of use](/terms).`,
+    `This policy covers payments to ${CO.brand} for chip packs, Plus and ad-free passes on ${CO.site} and in the ${CO.app}. It forms part of our [Terms of use](/terms).`,
     "Everything we sell is digital content that is delivered instantly. **We do not sell or ship physical goods.**",
   ],
   sections: [
@@ -435,14 +427,14 @@ export const REFUNDS: LegalDoc = {
       id: "how",
       h: "6. How to ask for a refund",
       blocks: [
-        `Write to ${CO.email} from your account email with: the date and amount, the Razorpay payment ID (starts with "pay_") or Google Play order number (starts with "GPA."), and what went wrong. We reply within 7 working days.`,
+        `Write to us through ${CO.email} (topic: "A payment or refund") using your account email, with: the date and amount, the Razorpay payment ID (starts with "pay_") or Google Play order number (starts with "GPA."), and what went wrong. We reply within 7 working days.`,
         "Approved refunds go back to the original payment method, normally within 5–7 working days after approval (banks may take longer). When a purchase is refunded, the chips or benefits it gave are removed from your account; if they have already been spent, your balance may be reduced accordingly.",
       ],
     },
     {
       id: "grievance",
       h: "7. Complaints",
-      blocks: [`If you are unhappy with how your request was handled, contact our Grievance Officer, ${CO.grievanceName}, at ${CO.grievanceEmail}. You also keep all your rights under the Consumer Protection Act, 2019.`],
+      blocks: [`If you are unhappy with how your request was handled, contact our Grievance Officer through ${CO.email}. You also keep all your rights under the Consumer Protection Act, 2019.`],
     },
   ],
 };

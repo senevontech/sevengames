@@ -20,8 +20,14 @@ export default function SoftFooter() {
           <Link className="g2-pill g2-pill-sm" to="/refunds">
             Refunds
           </Link>
+          <Link className="g2-pill g2-pill-sm" to="/guides">
+            Game guides
+          </Link>
           <Link className="g2-pill g2-pill-sm" to="/about">
             About us
+          </Link>
+          <Link className="g2-pill g2-pill-sm" to="/contact">
+            Contact
           </Link>
           <Link className="g2-pill g2-pill-sm" to="/business">
             For business
