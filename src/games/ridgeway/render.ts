@@ -213,9 +213,12 @@ let effects = 1;
 let seen = 0;
 let late = 0;
 let total = 0;
-/** the frame time that made us take the last step down; `settled`: stop trying */
-let before = 0;
+/** the frame time one step up, and whether to stop trying */
+let above = 0;
 let settled = false;
+/** the step to return to if trying full quality again turns out slower; -1 = not tried yet */
+let back = -1;
+let trial = false;
 
 /** device pixels per CSS pixel to paint with right now */
 export const quality = () => Math.min(capDpr(2), STEPS[step].dpr);
@@ -226,22 +229,33 @@ export function pace(ms: number) {
   seen++;
   total += ms;
   if (ms > 21) late++; // under about 48 a second
-  if (seen < 45) return false;
+  // judge after 45 frames, or about a second when they are very slow
+  if (seen < 45 && (total < 1200 || seen < 6)) return false;
   const mean = total / seen;
   const slow = late > seen * 0.3;
   seen = late = total = 0;
-  if (!slow) {
-    before = 0;
-    return false;
+  if (trial) {
+    trial = false;
+    // just as quick at full quality: the device holds the rate down itself (battery saver), so a
+    // worse picture gains nothing
+    if (mean < above * 1.15) {
+      settled = true;
+      return false;
+    }
+    step = back;
+    effects = STEPS[step].effects;
+    return true;
   }
-  if (step >= 2 && before && mean > before * 0.93) {
-    // fewer pixels haven't helped: the device holds the rate down itself (battery saver), so
-    // there is nothing to gain from a worse picture
-    settled = true;
+  if (!slow) return false;
+  const gained = mean < above * 0.93;
+  above = mean;
+  if (step >= 3 && back < 0 && !gained) {
+    // fewer pixels haven't helped: see whether full quality is really any slower
+    back = step;
+    trial = true;
     step = 0;
   } else if (step === STEPS.length - 1) return false;
   else {
-    if (step === 0 || !before) before = mean;
     // on a screen with few pixels the first steps change nothing: go on to one that does
     const now = quality();
     do step++;
@@ -328,7 +342,7 @@ function specks(g: G, run: Run, X: (x: number) => number, Y: (y: number) => numb
       // bits: coin sparkle, broken parts
       g.globalAlpha = Math.min(1, k * 2);
       g.fillStyle = s.color;
-      const r = s.size * ppm;
+      const r = s.size * ppm * 0.6;
       g.save();
       g.translate(X(s.x), Y(s.y));
       g.rotate(s.x * 9);
