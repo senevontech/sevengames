@@ -44,7 +44,8 @@ export type GameEngine =
   | "lastcard"
   | "snakeladder"
   | "spacefall"
-  | "swipeout";
+  | "swipeout"
+  | "ridgeway";
 
 export type Game = {
   id: string;
@@ -497,6 +498,17 @@ export const games: Game[] = [
     minutes: 10,
     accent: "#4f7838",
     description: "The classic board: roll, climb the ladders, slide down the snakes, and land exactly on 100 to win. 2–4 players: Senevi, friends on one device, or online.",
+  },
+  {
+    id: "ridgeway",
+    title: "Ridgeway",
+    category: "Racing",
+    kind: "builtin",
+    engine: "ridgeway",
+    difficulty: "Medium",
+    minutes: 5,
+    accent: "#e0701a",
+    description: "Drive over the hills without landing on your roof. 30 levels through countryside, desert and snow, or an endless road for the leaderboard. Collect coins, upgrade your vehicle, and watch the fuel.",
   },
   {
     id: "swipeout",

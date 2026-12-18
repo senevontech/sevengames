@@ -45,6 +45,7 @@ const loaders: Record<GameEngine, Loader<GameProps>> = {
   snakeladder: () => import("./snakeladder/index"),
   spacefall: () => import("./spacefall/index"),
   swipeout: () => import("./swipeout/index"),
+  ridgeway: () => import("./ridgeway/index"),
 };
 
 const previewLoaders: Partial<Record<GameEngine, Loader<object>>> = {

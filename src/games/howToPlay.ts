@@ -259,6 +259,18 @@ export const HOW_TO_PLAY: Record<string, HowTo> = {
     ],
     controls: ["WASD / arrows or drag to fly · Q missiles · E bomb · Space special", "P or Esc pauses · M mutes"],
   },
+  ridgeway: {
+    steps: [
+      { icon: "🚙", title: "Drive", text: "Hold Gas to go and Brake to slow down or reverse. Too much gas on a steep climb lifts the nose." },
+      { icon: "🤸", title: "Tilt", text: "In the air, ↑ lifts the nose and ↓ drops it. Match the slope you are about to land on." },
+      { icon: "💥", title: "Crash", text: "Land on your wheels. Hit the ground hard with the nose, tail or roof and the car is wrecked: the drive is over." },
+      { icon: "⛽", title: "Fuel", text: "The tank empties as you drive. Pick up red cans to fill it again." },
+      { icon: "⭐", title: "Levels", text: "Reach the flag for one star, finish within the star time for two, and take 75% of the coins as well for three. Each level opens the next." },
+      { icon: "♾️", title: "Endless", text: "The road never stops and the hills keep growing. Your distance goes to the leaderboard." },
+      { icon: "🔧", title: "Garage", text: "Spend coins on the engine, suspension, tyres and fuel tank. A full flip landed on your wheels pays 50 coins." },
+    ],
+    controls: ["→ / D gas · ← / A brake · ↑ / W nose up · ↓ / S nose down · P pause", "Phone: four arrow buttons, tilt on the left, brake and gas on the right"],
+  },
   snakeladder: {
     steps: [
       { icon: "🎲", title: "Roll", text: "Tap the dice on your turn. Your token walks that many squares, following the numbers: left to right along the bottom row, then back the other way." },

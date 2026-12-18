@@ -15,7 +15,8 @@ export type ShopSlot =
   | "pool_table"
   | "pool_cue"
   | "sf_ship"
-  | "sf_sky";
+  | "sf_sky"
+  | "rw_vehicle";
 export type BoosterItem = "arrows_hint" | "arrows_undo";
 
 export type ArrowSkin = {
@@ -190,7 +191,7 @@ export const frameClass = (id: string | null | undefined) => (id && FRAMES[id] ?
 
 /* ---------------- Chess + Ludo cosmetics ---------------- */
 
-export type BoardGame = "chess" | "ludo" | "pool" | "chain" | "tune" | "lastcard" | "snakeladder" | "swipeout";
+export type BoardGame = "chess" | "ludo" | "pool" | "chain" | "tune" | "lastcard" | "snakeladder" | "swipeout" | "ridgeway";
 /** Games whose level can unlock shop items (Arrows: the puzzle level reached). */
 export type LevelGame = BoardGame | "arrows";
 

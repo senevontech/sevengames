@@ -464,6 +464,34 @@ export const GUIDES: Record<string, Guide> = {
     ],
     faq: [{ q: "How many can play?", a: "Two to four: Senevi, friends on one device, or online." }],
   },
+  ridgeway: {
+    intro: "Ridgeway is a hill-driving game about balance. Keep a sprung, heavy vehicle on its wheels over ever steeper ground, with gas, brake, a tilt control for the jumps and a tank that is always running down.",
+    goal: "Reach the flag in each of the 30 levels, or drive as far as you can on the endless road.",
+    how: [
+      "Hold the gas to drive and the brake to slow down; the brake also reverses when you have stopped.",
+      "In the air, ↑ lifts the nose and ↓ drops it. Use them to land on both wheels; they also help to save a wheelie.",
+      "Hitting the ground hard with the nose, tail or roof wrecks the car and ends the drive. So does getting stuck on your roof, or stopping without fuel.",
+      "Red cans fill the tank. Coins are yours to keep even when a drive ends badly.",
+      "A level gives one star for finishing, a second for beating the star time, and a third for also taking 75% of the coins.",
+      "The levels run through three worlds of ten: countryside, desert and snow. Sand and snow give less grip.",
+      "Finishing the fifth level of a world opens the next world's endless road.",
+    ],
+    controls: [
+      "Keyboard: → or D for gas, ← or A for brake, ↑ or W for nose up, ↓ or S for nose down, P or Esc to pause.",
+      "Phone: four arrow buttons, nose up and nose down on the left, brake and gas on the right. Turning the phone sideways shows more of the road.",
+    ],
+    tips: [
+      "Ease off the gas when the nose starts to lift on a climb, then press again.",
+      "Match the slope you are about to land on: nose down on a downhill, nose up on an uphill.",
+      "Take some speed into a climb instead of starting it from a standstill.",
+      "Buy tyres before the desert and snow levels; grip matters more than power there.",
+      "A full flip landed on your wheels pays 50 coins, but only try it off a big crest.",
+    ],
+    faq: [
+      { q: "How do I get more vehicles?", a: "You start with the Trail Jeep. The Dune Buggy, Camper, Monster Truck and Rally Car are in the Ridgeway shop for Chips, and each drives differently." },
+      { q: "Where is my progress kept?", a: "Stars, coins and upgrades are kept on the device you play on. Vehicles you buy belong to your account." },
+    ],
+  },
   swipeout: {
     intro: "Swipeout is a 3D obstacle race for up to eight runners. Run, jump and duck through spinning bars, swinging hammers, falling tiles, pushers and fake doors, and shove your rivals on the way.",
     goal: "Reach the finish line first.",

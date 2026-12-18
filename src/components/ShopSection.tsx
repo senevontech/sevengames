@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Check } from "./anim-icons";
 import TokenIcon from "./TokenIcon";
@@ -29,14 +29,18 @@ import {
   type ShopSlot,
 } from "../lib/shopCatalog";
 import { PieceSvg } from "../games/chess/pieces";
+import { VEHICLES } from "../games/ridgeway/config";
 import "../pages/account.css";
 import "./shop.css";
 import "../games/arrows.css";
 
-type Tab = "skins" | "fx" | "boards" | "heads" | "frames" | "boosters" | "chessBoards" | "chessPieces" | "ludoBoards" | "ludoDice" | "ludoTokens" | "poolTables" | "poolCues" | "tuneInst" | "tuneBeats" | "tuneStudio" | "sfShips" | "sfSkies";
+/** Ridgeway vehicles are painted on a canvas: load that only when its shop is open */
+const VehiclePreview = lazy(() => import("../games/ridgeway/VehiclePreview"));
+
+type Tab = "skins" | "fx" | "boards" | "heads" | "frames" | "boosters" | "chessBoards" | "chessPieces" | "ludoBoards" | "ludoDice" | "ludoTokens" | "poolTables" | "poolCues" | "tuneInst" | "tuneBeats" | "tuneStudio" | "sfShips" | "sfSkies" | "rwVehicles";
 
 /** Which shop: one per game (shown inside that game), plus avatar frames on the Tokens page. */
-export type ShopScope = "arrows" | "chess" | "ludo" | "pool" | "tune" | "spacefall" | "frames";
+export type ShopScope = "arrows" | "chess" | "ludo" | "pool" | "tune" | "spacefall" | "ridgeway" | "frames";
 
 const SCOPES: Record<ShopScope, { title: string; sub: string; tabs: { id: Tab; label: string }[] }> = {
   arrows: {
@@ -92,6 +96,11 @@ const SCOPES: Record<ShopScope, { title: string; sub: string; tabs: { id: Tab; l
       { id: "sfSkies", label: "Skies" },
     ],
   },
+  ridgeway: {
+    title: "Ridgeway shop",
+    sub: "Vehicles for Ridgeway. Each one drives differently and has its own upgrades. Yours to keep.",
+    tabs: [{ id: "rwVehicles", label: "Vehicles" }],
+  },
   frames: {
     title: "Avatar frames",
     sub: "A frame around your picture, shown in every game and on leaderboards.",
@@ -99,7 +108,7 @@ const SCOPES: Record<ShopScope, { title: string; sub: string; tabs: { id: Tab; l
   },
 };
 
-const GAME_NAMES: Record<string, string> = { chess: "Chess", ludo: "Ludo", arrows: "Arrows", carrom: "Carrom", pool: "Pool", tune: "Draw a Tune", spacefall: "Spacefall" };
+const GAME_NAMES: Record<string, string> = { chess: "Chess", ludo: "Ludo", arrows: "Arrows", carrom: "Carrom", pool: "Pool", tune: "Draw a Tune", spacefall: "Spacefall", ridgeway: "Ridgeway" };
 
 /* defaults when nothing is equipped in a slot */
 const SLOT_DEFAULT: Partial<Record<ShopSlot, string>> = {
@@ -113,6 +122,7 @@ const SLOT_DEFAULT: Partial<Record<ShopSlot, string>> = {
   pool_cue: "pcue:house",
   sf_ship: "sfship:aegis",
   sf_sky: "sfsky:journey",
+  rw_vehicle: "rwveh:jeep",
 };
 
 /** A corner of a chess board with a few pieces. */
@@ -755,6 +765,20 @@ export default function ShopSection({ scope, embedded = false }: { scope: ShopSc
                       {cosmetic(id, "pool_cue", c.name)}
                     </li>
                   ))
+              : null}
+            {tab === "rwVehicles"
+              ? Object.entries(VEHICLES).map(([id, v]) => (
+                  <li key={id} className="ac-card shop-card">
+                    <div className="shop-preview">
+                      <Suspense fallback={null}>
+                        <VehiclePreview id={id} w={170} h={100} />
+                      </Suspense>
+                    </div>
+                    <h3>{v.name}</h3>
+                    <p>{v.blurb}</p>
+                    {cosmetic(id, "rw_vehicle", v.name)}
+                  </li>
+                ))
               : null}
             {tab === "sfShips"
               ? Object.entries(SF_SHIPS).map(([id, t]) => (

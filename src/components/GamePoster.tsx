@@ -8,6 +8,7 @@ import {
   Brain,
   Building2,
   Calculator,
+  Car,
   CircleDot,
   Columns3,
   Copy,
@@ -68,6 +69,7 @@ const byEngine: Record<string, LucideIcon> = {
   snakeladder: Dices,
   spacefall: Orbit,
   swipeout: Flag,
+  ridgeway: Car,
 };
 
 const byId: Record<string, LucideIcon> = {

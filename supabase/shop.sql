@@ -64,7 +64,7 @@ alter table public.shop_items drop constraint if exists shop_items_kind_check;
 alter table public.shop_items add constraint shop_items_kind_check
   -- dd_*: DroidDoom (embedded game) unlocks, see droiddoom.sql
   check (kind in ('arrow_skin', 'arrow_fx', 'arrow_board', 'arrow_head', 'frame', 'booster', 'chess_board', 'chess_pieces', 'ludo_board', 'ludo_dice',
-                  'dd_levels', 'dd_skin', 'dd_weapon', 'chat_pack', 'ludo_token', 'pool_table', 'pool_cue', 'tune_pack', 'sf_ship', 'sf_sky'));
+                  'dd_levels', 'dd_skin', 'dd_weapon', 'chat_pack', 'ludo_token', 'pool_table', 'pool_cue', 'tune_pack', 'sf_ship', 'sf_sky', 'rw_vehicle'));
 
 -- Ludo token colours: 9 free, 4 in the shop (keep ids in sync with LUDO_TOKENS in src/lib/shopCatalog.ts)
 insert into public.shop_items (item_id, kind, price, sort) values
@@ -77,7 +77,7 @@ on conflict (item_id) do nothing;
 alter table public.shop_items add column if not exists game text;
 -- which game's level unlocks an item: chess / ludo (game XP) or arrows (puzzle level reached)
 alter table public.shop_items drop constraint if exists shop_items_game_check;
-alter table public.shop_items add constraint shop_items_game_check check (game in ('chess', 'ludo', 'arrows', 'pool', 'chain', 'tune', 'lastcard', 'snakeladder', 'swipeout'));
+alter table public.shop_items add constraint shop_items_game_check check (game in ('chess', 'ludo', 'arrows', 'pool', 'chain', 'tune', 'lastcard', 'snakeladder', 'swipeout', 'ridgeway'));
 alter table public.shop_items add column if not exists min_level integer not null default 1 check (min_level between 1 and 30);
 -- Senevon Plus exclusives: members own them for free, nobody else can buy them
 alter table public.shop_items add column if not exists plus_only boolean not null default false;
@@ -117,6 +117,16 @@ insert into public.shop_items (item_id, kind, price, sort, game, min_level) valu
   ('pcue:carbon', 'pool_cue', 1800, 3, 'pool', 5),
   ('pcue:royal', 'pool_cue', 2600, 4, 'pool', 8),
   ('pcue:legend', 'pool_cue', 4000, 5, 'pool', 12)
+on conflict (item_id) do nothing;
+
+-- Ridgeway: vehicles (they drive differently; no level lock). Keep ids in sync with VEHICLES in
+-- src/games/ridgeway/config.ts.
+insert into public.shop_items (item_id, kind, price, sort) values
+  ('rwveh:jeep', 'rw_vehicle', 0, 0),
+  ('rwveh:buggy', 'rw_vehicle', 800, 1),
+  ('rwveh:van', 'rw_vehicle', 1500, 2),
+  ('rwveh:monster', 'rw_vehicle', 2500, 3),
+  ('rwveh:rally', 'rw_vehicle', 3500, 4)
 on conflict (item_id) do nothing;
 
 -- Spacefall: ship lines and skies (looks only, every ship flies the same; no level lock). Keep ids
@@ -217,18 +227,19 @@ alter table public.player_cosmetics add column if not exists pool_table text;
 alter table public.player_cosmetics add column if not exists pool_cue text;
 alter table public.player_cosmetics add column if not exists sf_ship text;
 alter table public.player_cosmetics add column if not exists sf_sky text;
+alter table public.player_cosmetics add column if not exists rw_vehicle text;
 
 -- XP per game (chess, ludo, arrows, pool). Carrom keeps its own (carrom.sql).
 create table if not exists public.game_xp (
   user_id uuid not null references auth.users(id) on delete cascade,
-  game text not null check (game in ('chess', 'ludo', 'arrows', 'pool', 'chain', 'tune', 'lastcard', 'snakeladder', 'swipeout')),
+  game text not null check (game in ('chess', 'ludo', 'arrows', 'pool', 'chain', 'tune', 'lastcard', 'snakeladder', 'swipeout', 'ridgeway')),
   xp integer not null default 0 check (xp >= 0),
   last_award timestamptz,
   primary key (user_id, game)
 );
 -- (tables made earlier: keep the game list current — same list as matches.sql)
 alter table public.game_xp drop constraint if exists game_xp_game_check;
-alter table public.game_xp add constraint game_xp_game_check check (game in ('chess', 'ludo', 'arrows', 'pool', 'chain', 'tune', 'lastcard', 'snakeladder', 'swipeout'));
+alter table public.game_xp add constraint game_xp_game_check check (game in ('chess', 'ludo', 'arrows', 'pool', 'chain', 'tune', 'lastcard', 'snakeladder', 'swipeout', 'ridgeway'));
 alter table public.game_xp enable row level security;
 drop policy if exists "Own game xp" on public.game_xp;
 create policy "Own game xp" on public.game_xp for select to authenticated using (auth.uid() = user_id);
@@ -320,10 +331,10 @@ returns jsonb language sql stable security definer set search_path = public as $
         'frame', frame, 'arrow_skin', arrow_skin, 'arrow_fx', arrow_fx,
         'chess_board', chess_board, 'chess_pieces', chess_pieces, 'ludo_board', ludo_board, 'ludo_dice', ludo_dice,
         'arrow_board', arrow_board, 'arrow_head', arrow_head, 'ludo_token', ludo_token,
-        'pool_table', pool_table, 'pool_cue', pool_cue, 'sf_ship', sf_ship, 'sf_sky', sf_sky
+        'pool_table', pool_table, 'pool_cue', pool_cue, 'sf_ship', sf_ship, 'sf_sky', sf_sky, 'rw_vehicle', rw_vehicle
       ) from player_cosmetics where user_id = p_user
     ), '{}'::jsonb),
-    'xp', jsonb_build_object('chess', _game_xp(p_user, 'chess'), 'ludo', _game_xp(p_user, 'ludo'), 'arrows', _game_xp(p_user, 'arrows'), 'pool', _game_xp(p_user, 'pool'), 'chain', _game_xp(p_user, 'chain'), 'tune', _game_xp(p_user, 'tune'), 'lastcard', _game_xp(p_user, 'lastcard'), 'snakeladder', _game_xp(p_user, 'snakeladder'), 'swipeout', _game_xp(p_user, 'swipeout')),
+    'xp', jsonb_build_object('chess', _game_xp(p_user, 'chess'), 'ludo', _game_xp(p_user, 'ludo'), 'arrows', _game_xp(p_user, 'arrows'), 'pool', _game_xp(p_user, 'pool'), 'chain', _game_xp(p_user, 'chain'), 'tune', _game_xp(p_user, 'tune'), 'lastcard', _game_xp(p_user, 'lastcard'), 'snakeladder', _game_xp(p_user, 'snakeladder'), 'swipeout', _game_xp(p_user, 'swipeout'), 'ridgeway', _game_xp(p_user, 'ridgeway')),
     'levels', jsonb_build_object('arrows', _shop_level(p_user, 'arrows')),
     'free', _shop_free(p_user),
     'tokens', coalesce((select balance from token_wallets where user_id = p_user), 0)
@@ -377,7 +388,7 @@ declare
   v_kind text;
 begin
   if v_user is null then raise exception 'not_signed_in'; end if;
-  if p_slot not in ('frame', 'arrow_skin', 'arrow_fx', 'arrow_board', 'arrow_head', 'chess_board', 'chess_pieces', 'ludo_board', 'ludo_dice', 'ludo_token', 'pool_table', 'pool_cue', 'sf_ship', 'sf_sky') then
+  if p_slot not in ('frame', 'arrow_skin', 'arrow_fx', 'arrow_board', 'arrow_head', 'chess_board', 'chess_pieces', 'ludo_board', 'ludo_dice', 'ludo_token', 'pool_table', 'pool_cue', 'sf_ship', 'sf_sky', 'rw_vehicle') then
     raise exception 'bad_slot';
   end if;
   if p_item is not null then
@@ -401,6 +412,7 @@ begin
     pool_cue = case when p_slot = 'pool_cue' then p_item else pool_cue end,
     sf_ship = case when p_slot = 'sf_ship' then p_item else sf_ship end,
     sf_sky = case when p_slot = 'sf_sky' then p_item else sf_sky end,
+    rw_vehicle = case when p_slot = 'rw_vehicle' then p_item else rw_vehicle end,
     updated_at = now()
   where user_id = v_user;
   return _shop_state(v_user);
@@ -431,7 +443,7 @@ declare
   v_last timestamptz;
 begin
   if v_user is null then raise exception 'not_signed_in'; end if;
-  if p_game not in ('chess', 'ludo', 'pool', 'lastcard', 'snakeladder', 'swipeout') then raise exception 'bad_game'; end if;
+  if p_game not in ('chess', 'ludo', 'pool', 'lastcard', 'snakeladder', 'swipeout', 'ridgeway') then raise exception 'bad_game'; end if;
   insert into game_xp (user_id, game) values (v_user, p_game) on conflict do nothing;
   select last_award into v_last from game_xp where user_id = v_user and game = p_game for update;
   if v_last is null or v_last < now() - interval '20 seconds' then

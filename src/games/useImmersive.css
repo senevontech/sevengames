@@ -1,0 +1,10 @@
+html.im-on,
+html.im-on body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+/* the game page scales games with a transform, which would trap a fixed layer inside it
+   (!important beats its inline style) */
+html.im-on .fitbox-inner {
+  transform: none !important;
+}

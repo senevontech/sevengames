@@ -1,0 +1,507 @@
+/* Ridgeway. Buttons follow the site's clay recipe (src/clay.css); panel colours follow the page. */
+.rw-surface {
+  width: 100%;
+  max-width: 1080px !important;
+  gap: 0 !important;
+}
+.rw-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(100%, 760px);
+  margin: 0 auto;
+}
+.rw-scene {
+  display: block;
+  width: 100%;
+  height: clamp(130px, 26vh, 220px);
+  border-radius: 18px;
+}
+.rw-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rw-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+}
+.rw-purse {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.rw-purse svg,
+.rw-chip svg {
+  color: #f2a81c;
+}
+.rw-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  opacity: 0.78;
+}
+.rw-big {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 900;
+}
+.rw-big small {
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0.7;
+}
+.rw-big em {
+  font-size: 15px;
+  font-style: normal;
+  color: #ff9a3c;
+}
+.rw-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ---------- clay buttons ---------- */
+.rw-surface :is(.rw-btn, .rw-icon, .rw-pick),
+.rw-tabs button,
+.rw-worlds button,
+.rw-levels button {
+  border: 0;
+  font: inherit;
+  font-weight: 800;
+  color: inherit;
+  cursor: pointer;
+  background: var(--neu-bg, #2c2e33);
+  box-shadow:
+    inset 2px 2px 5px var(--clay-hi),
+    inset -3px -4px 8px var(--clay-lo),
+    0 7px 14px -6px var(--clay-drop);
+  transition:
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.rw-surface .rw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 18px;
+  border-radius: 15px;
+  font-size: 14px;
+}
+.rw-surface .rw-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 13px;
+}
+.rw-surface :is(.rw-btn-main, .rw-pick.on),
+.rw-tabs button.on,
+.rw-worlds button.on {
+  color: #fff;
+  background: linear-gradient(150deg, #ffb273 0%, #ff8a3d 42%, #ec5f00 100%);
+  box-shadow:
+    inset 3px 3px 6px rgba(255, 238, 220, 0.6),
+    inset -4px -5px 9px rgba(170, 60, 0, 0.42),
+    0 9px 18px -6px rgba(236, 95, 0, 0.55);
+}
+.rw-surface button:active:not(:disabled) {
+  transform: translateY(1px) scale(0.96);
+}
+.rw-surface button:focus-visible {
+  outline: 3px solid #ff8a3d;
+  outline-offset: 2px;
+}
+.rw-surface button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.rw-tabs,
+.rw-worlds {
+  display: flex;
+  gap: 8px;
+}
+.rw-tabs button,
+.rw-worlds button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 11px 8px;
+  border-radius: 15px;
+  font-size: 14px;
+}
+.rw-worlds button {
+  padding: 8px 6px;
+  font-size: 13px;
+}
+.rw-surface .rw-pick {
+  padding: 8px 13px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+/* ---------- menu ---------- */
+.rw-levels {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rw-levels button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 62px;
+  border-radius: 16px;
+}
+.rw-levels b {
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1;
+}
+.rw-stars {
+  display: inline-flex;
+  justify-content: center;
+  gap: 2px;
+}
+.rw-stars svg {
+  color: rgba(127, 127, 127, 0.6);
+}
+.rw-stars svg.on {
+  color: #f5a412;
+  fill: #ffc93c;
+}
+.rw-endless {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 8px;
+  text-align: center;
+}
+
+/* ---------- garage ---------- */
+.rw-garage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 18px;
+  align-items: start;
+}
+.rw-show {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.rw-ups {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rw-ups li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rw-ups .rw-btn {
+  min-width: 92px;
+}
+.rw-pips {
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+.rw-pips i {
+  width: 20px;
+  height: 7px;
+  border-radius: 4px;
+  background: rgba(127, 127, 127, 0.35);
+}
+.rw-pips .on {
+  background: #ff8a3d;
+}
+
+/* ---------- the drive: dark controls over the picture, whatever the page theme ---------- */
+.rw-stage {
+  --neu-bg: #343943;
+  --clay-hi: rgba(255, 255, 255, 0.18);
+  --clay-lo: rgba(0, 0, 0, 0.42);
+  --clay-drop: rgba(0, 0, 0, 0.55);
+  position: relative;
+  width: min(100%, calc((100dvh - 150px) * 1.78));
+  aspect-ratio: 16 / 9;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 18px;
+  color: #fff;
+  background: #1c232c;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+.rw-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rw-hud {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 64px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  pointer-events: none;
+}
+.rw-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 7px 12px;
+  border-radius: 13px;
+  font-size: 15px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  background: rgba(24, 28, 34, 0.72);
+}
+/* level progress, from the start to the flag */
+.rw-track {
+  --at: 0;
+  position: relative;
+  flex: 1;
+  height: 8px;
+  border-radius: 5px;
+  background: rgba(24, 28, 34, 0.6);
+}
+.rw-track i {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  background: #ff8a3d;
+  transform: scaleX(var(--at));
+  transform-origin: left;
+}
+.rw-track b {
+  position: absolute;
+  right: -2px;
+  top: -5px;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: conic-gradient(#111 25%, #fff 0 50%, #111 0 75%, #fff 0);
+}
+.rw-tools {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rw-foot {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rw-foot > div {
+  display: flex;
+  gap: 10px;
+}
+/* a second row under the coins */
+.rw-fuel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 170px;
+  padding: 7px 12px;
+  border-radius: 13px;
+  background: rgba(24, 28, 34, 0.72);
+}
+.rw-fuel > span {
+  flex: 1;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.2);
+}
+.rw-fuel i {
+  display: block;
+  height: 100%;
+  background: #62d65a;
+  transform-origin: left;
+}
+.rw-fuel i[data-low="true"] {
+  background: #ff5140;
+}
+/* the four arrows: tilt on the left thumb, brake and gas on the right */
+.rw-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 78px;
+  height: 78px;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  cursor: pointer;
+  background: linear-gradient(150deg, #5a616e 0%, #3a404b 48%, #262a32 100%);
+  box-shadow:
+    inset 3px 3px 6px rgba(255, 255, 255, 0.22),
+    inset -4px -5px 9px rgba(0, 0, 0, 0.45),
+    0 9px 18px -6px rgba(0, 0, 0, 0.6);
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease-out;
+}
+.rw-pad-gas {
+  background: linear-gradient(150deg, #ffb273 0%, #ff8a3d 42%, #d95600 100%);
+}
+.rw-over {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  overflow: auto;
+  background: rgba(14, 17, 22, 0.6);
+}
+.rw-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 560px;
+  padding: 20px 22px;
+  border-radius: 22px;
+  text-align: center;
+  background: #2a2f38;
+  box-shadow: 0 20px 50px -16px rgba(0, 0, 0, 0.7);
+}
+.rw-card h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+/* phones: the whole screen, always sideways. `--in-*` are the notch and rounded corners as seen
+   from the game */
+.rw-drive.is-full {
+  --in-t: env(safe-area-inset-top);
+  --in-r: env(safe-area-inset-right);
+  --in-b: env(safe-area-inset-bottom);
+  --in-l: env(safe-area-inset-left);
+  position: fixed !important;
+  inset: 0;
+  z-index: 2147483000;
+  display: block;
+  max-width: none !important;
+  padding: 0 !important;
+  background: #000;
+  container-type: size;
+}
+.is-full .rw-stage {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+/* held upright: the game itself is turned a quarter, its top at the right-hand edge. If the phone
+   turns its own screen, this no longer applies and nothing jumps */
+@media (orientation: portrait) {
+  .rw-drive.is-full {
+    --in-t: env(safe-area-inset-right);
+    --in-r: env(safe-area-inset-bottom);
+    --in-b: env(safe-area-inset-left);
+    --in-l: env(safe-area-inset-top);
+  }
+  .is-full .rw-stage {
+    position: absolute;
+    top: 0;
+    left: 100%;
+    width: 100cqh;
+    height: 100cqw;
+    margin: 0;
+    transform: rotate(90deg);
+    transform-origin: top left;
+  }
+}
+.is-full .rw-hud {
+  top: calc(12px + var(--in-t));
+  left: calc(12px + var(--in-l));
+  right: calc(64px + var(--in-r));
+}
+.is-full .rw-tools {
+  top: calc(10px + var(--in-t));
+  right: calc(10px + var(--in-r));
+}
+.is-full .rw-foot {
+  left: calc(14px + var(--in-l));
+  right: calc(14px + var(--in-r));
+  bottom: calc(12px + var(--in-b));
+}
+
+@media (max-width: 620px) {
+  .rw-garage {
+    grid-template-columns: 1fr;
+  }
+  .rw-stage {
+    aspect-ratio: 4 / 5;
+  }
+  .rw-levels {
+    gap: 8px;
+  }
+  .rw-pad {
+    width: 72px;
+  }
+  .rw-foot,
+  .rw-foot > div {
+    gap: 8px;
+  }
+}
+/* a phone on its side: the menu needs the height more than the picture does */
+@media (max-height: 480px) {
+  .rw-scene {
+    display: none;
+  }
+}
