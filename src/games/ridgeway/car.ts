@@ -1,6 +1,6 @@
 /* Ridgeway vehicle physics: a rigid chassis on two sprung wheels (ray-cast suspension), tyres
    with grip limited by the load on them, an engine that drives the wheel spin, braking and
-   reversing, and tilting in the air (its own two controls). The car crashes when the body hits the
+   reversing, and tilting, in the air and on the wheels (its own two controls). The car crashes when the body hits the
    ground harder than it can take, or the driver's head touches it; a wreck loses its wheels and
    tumbles to a stop.
    Fixed small steps (STEP_HZ) keep it stable at any frame rate. y points up. */
@@ -29,8 +29,12 @@ export type Tilt = -1 | 0 | 1;
 
 /** metres per second straight into the ground that wrecks the car, by where it hits */
 const CRASH = { belly: 13, ends: 8.5, roof: 4 };
-/** how quickly the tilt controls turn the car */
+/** how quickly the tilt controls turn the car in the air */
 const AIR_TILT = 1.9;
+/** leaning with the wheels on the ground. `push`: strength, as a share of what it takes to lift a
+ *  wheel on the flat (so every vehicle can, whatever it weighs); `rate`: the turning speed (rad/s)
+ *  it works up to, slow enough to catch with the other arrow before the car goes over */
+export const LEAN = { push: 1.35, rate: 1.3 };
 
 export type CarEvents = {
   land?: (speed: number) => void;
@@ -249,9 +253,16 @@ export class Car {
       wh.angle -= wh.spin * dt;
     }
 
-    // tilting: full strength in the air, half when one wheel is down (to save a wheelie)
+    // tilting: free in the air; on the ground it leans the car over the wheel it pivots on
     const anyContact = touching > 0;
-    if (!this.crashed && touching < 2) tq += tilt * S.airTorque * AIR_TILT * (touching ? 0.5 : 1);
+    if (tilt && !this.crashed) {
+      if (!anyContact) tq += tilt * S.airTorque * AIR_TILT;
+      else {
+        const arm = tilt > 0 ? -S.rear[0] : S.front[0];
+        const ease = Math.max(0, Math.min(1.5, 1 - (tilt * this.w) / LEAN.rate));
+        tq += tilt * this.mass * GRAVITY * arm * LEAN.push * ease;
+      }
+    }
     if (!anyContact) {
       this.airTime += dt;
     } else this.airTime = 0;

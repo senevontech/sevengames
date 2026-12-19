@@ -29,7 +29,7 @@ export type VehicleSpec = {
   awd: boolean;
   /** tyre grip (friction coefficient) */
   grip: number;
-  /** how hard the tilt controls turn the car in the air */
+  /** how hard the tilt controls turn the car in the air (on the ground: LEAN in car.ts) */
   airTorque: number;
   /** fuel tank (seconds of driving) */
   fuel: number;

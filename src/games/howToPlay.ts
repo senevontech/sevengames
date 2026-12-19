@@ -261,8 +261,8 @@ export const HOW_TO_PLAY: Record<string, HowTo> = {
   },
   ridgeway: {
     steps: [
-      { icon: "🚙", title: "Drive", text: "Hold Gas to go and Brake to slow down or reverse. Too much gas on a steep climb lifts the nose." },
-      { icon: "🤸", title: "Tilt", text: "In the air, ↑ lifts the nose and ↓ drops it. Match the slope you are about to land on." },
+      { icon: "🚙", title: "Drive", text: "Hold Gas to go and Brake to slow down or reverse. Too much gas on a steep climb lifts the nose: tap ↓ to bring it back." },
+      { icon: "🤸", title: "Balance", text: "↑ lifts the nose and ↓ drops it, on the ground and in the air. Tap to lean; hold too long and you tip over. In a jump, match the slope you are about to land on." },
       { icon: "💥", title: "Crash", text: "Land on your wheels. Hit the ground hard with the nose, tail or roof and the car is wrecked: the drive is over." },
       { icon: "⛽", title: "Fuel", text: "The tank empties as you drive. Pick up red cans to fill it again." },
       { icon: "⭐", title: "Levels", text: "Reach the flag for one star, finish within the star time for two, and take 75% of the coins as well for three. Each level opens the next." },

@@ -465,11 +465,11 @@ export const GUIDES: Record<string, Guide> = {
     faq: [{ q: "How many can play?", a: "Two to four: Senevi, friends on one device, or online." }],
   },
   ridgeway: {
-    intro: "Ridgeway is a hill-driving game about balance. Keep a sprung, heavy vehicle on its wheels over ever steeper ground, with gas, brake, a tilt control for the jumps and a tank that is always running down.",
+    intro: "Ridgeway is a hill-driving game about balance. Keep a sprung, heavy vehicle on its wheels over ever steeper ground, with gas, brake, a tilt control for balance and a tank that is always running down.",
     goal: "Reach the flag in each of the 30 levels, or drive as far as you can on the endless road.",
     how: [
       "Hold the gas to drive and the brake to slow down; the brake also reverses when you have stopped.",
-      "In the air, ↑ lifts the nose and ↓ drops it. Use them to land on both wheels; they also help to save a wheelie.",
+      "↑ lifts the nose and ↓ drops it, on the ground and in the air. On the ground a tap leans the car and holding lifts a wheel; hold too long and it tips over. In the air, use them to land on both wheels.",
       "Hitting the ground hard with the nose, tail or roof wrecks the car and ends the drive. So does getting stuck on your roof, or stopping without fuel.",
       "Red cans fill the tank. Coins are yours to keep even when a drive ends badly.",
       "A level gives one star for finishing, a second for beating the star time, and a third for also taking 75% of the coins.",
@@ -481,7 +481,7 @@ export const GUIDES: Record<string, Guide> = {
       "Phone: four arrow buttons, nose up and nose down on the left, brake and gas on the right. Turning the phone sideways shows more of the road.",
     ],
     tips: [
-      "Ease off the gas when the nose starts to lift on a climb, then press again.",
+      "When the nose starts to lift on a climb, tap ↓ or ease off the gas.",
       "Match the slope you are about to land on: nose down on a downhill, nose up on an uphill.",
       "Take some speed into a climb instead of starting it from a standstill.",
       "Buy tyres before the desert and snow levels; grip matters more than power there.",

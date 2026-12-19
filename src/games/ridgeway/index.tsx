@@ -551,7 +551,7 @@ export default function RidgewayGame({ onFinish }: GameProps) {
             </button>
           </div>
         )}
-        <p className="rw-sub">→ gas, ← brake. In the air, ↑ lifts the nose and ↓ drops it. Land on your wheels or you crash.</p>
+        <p className="rw-sub">→ gas, ← brake. ↑ lifts the nose and ↓ drops it, on the ground and in the air. Keep your balance: tip over and you crash.</p>
       </div>
     </div>
   );
