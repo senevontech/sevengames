@@ -532,7 +532,7 @@ export const games: Game[] = [
     difficulty: "Medium",
     minutes: 3,
     accent: "#ff8a3d",
-    description: "How high can your rocket go? Launch on the gauge, then fire each burn as the ring closes: perfect timing pushes hardest. Drop empty stages, catch fuel cells, and dodge birds, planes, meteors and space junk on the way to orbit and beyond.",
+    description: "How high can your rocket go? Launch on the gauge, then fire each burn as the ring closes: perfect timing pushes hardest. Drop empty stages, catch fuel cells, and dodge birds, planes, meteors and space junk on the way to the Moon, Mars, Jupiter, Saturn and beyond.",
   },
   {
     id: "swipeout",

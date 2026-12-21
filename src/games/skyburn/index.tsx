@@ -5,11 +5,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Coins, Flame, Pause, Play, RotateCcw, Rocket, Volume2, VolumeX } from "lucide-react";
 import type { GameProps } from "../index";
-import { DEFAULT_ROCKET, MAX_UPGRADE, ROCKETS, UPGRADES, air, altitudeCoins, tuned, upgradeCost, xpForFlight, type UpgradeKey } from "./config";
+import { DEFAULT_ROCKET, MAX_UPGRADE, ROCKETS, UPGRADES, air, altitudeCoins, flightScore, planet, PLANETS, tuned, upgradeCost, xpForFlight, type UpgradeKey } from "./config";
 import { Run, type EndReason, type RunEvent } from "./run";
 import { drawRun, drawShowcase, pace, quality, zoneName } from "./render";
-import { loadFlight, loadRocket } from "./art";
-import { rocketPicture } from "./pictures";
+import { loadFlight, loadRocket, loadWorlds } from "./art";
+import { rocketPicture, worldPicture } from "./pictures";
 import * as sound from "./sound";
 import { load, noUpgrades, store, type Save } from "./save";
 import { isPhone, useImmersive } from "../useImmersive";
@@ -20,7 +20,7 @@ import "./skyburn.css";
 
 type Screen = "hangar" | "flight";
 type Phase = "flying" | "paused" | "over";
-type Result = { why: EndReason; top: number; coins: number; bonus: number; best: boolean; xp: number; perfect: number; burns: number; streak: number; by: string | null };
+type Result = { why: EndReason; top: number; coins: number; bonus: number; best: boolean; xp: number; perfect: number; burns: number; streak: number; by: string | null; worlds: number; worldCoins: number };
 
 const newSeed = () => 1 + Math.floor(Math.random() * 2_000_000_000);
 /** an altitude as people say it */
@@ -29,7 +29,9 @@ function altitude(m: number) {
   if (m < 100_000) return `${(m / 1000).toFixed(1)} km`;
   return `${Math.round(m / 1000).toLocaleString()} km`;
 }
-const HIT_NAME: Record<string, string> = { bird: "a bird", plane: "a plane", balloon: "a weather balloon", meteor: "a meteor", satellite: "a satellite", debris: "space junk", asteroid: "an asteroid" };
+const HIT_NAME: Record<string, string> = { bird: "a bird", plane: "a plane", balloon: "a weather balloon", meteor: "a meteor", satellite: "a satellite", debris: "space junk", asteroid: "an asteroid", ice: "a chunk of ice" };
+/** "Moon", without the "the" */
+const worldName = (n: number) => planet(n).name.replace("the ", "");
 /** change the text in place: swapping the node makes the game page measure the whole game again */
 function write(el: HTMLElement | null, text: string) {
   const n = el?.firstChild;
@@ -69,6 +71,7 @@ export default function SkyburnGame({ onFinish }: GameProps) {
   const altText = useRef<HTMLElement>(null);
   const speedText = useRef<HTMLSpanElement>(null);
   const zoneText = useRef<HTMLSpanElement>(null);
+  const nextText = useRef<HTMLSpanElement>(null);
   const coinText = useRef<HTMLSpanElement>(null);
   const tanks = useRef<HTMLDivElement>(null);
   const heatBar = useRef<HTMLElement>(null);
@@ -101,6 +104,7 @@ export default function SkyburnGame({ onFinish }: GameProps) {
       const spec = tuned(ROCKETS[rocket], saveRef.current.up[rocket] ?? noUpgrades());
       const r = new Run(spec, newSeed(), (e: RunEvent, v?: number) => {
         sound.sfx(e, v);
+        if (e === "planet") void loadWorlds(v ?? 0);
         if (e === "launch" || e === "burn") sound.roar(e === "launch" ? 1.2 : [1, 0.72, 0.4][v ?? 0] * (r.overdrive ? 1.22 : 1), Math.min(1, air(r.h) / 1.225 + 0.05), e === "launch" ? 1.1 : 0.6);
       });
       run.current = r;
@@ -128,15 +132,18 @@ export default function SkyburnGame({ onFinish }: GameProps) {
       burns: total,
       streak: r.best,
       by: r.ended === "destroyed" ? (r.hitBy.length && r.hull <= 0 ? HIT_NAME[r.hitBy[r.hitBy.length - 1]] ?? null : "the ground") : null,
+      worlds: r.worlds,
+      worldCoins: r.worldCoins,
     };
     s.best = Math.max(s.best, top);
     s.flights++;
-    s.coins += out.coins + out.bonus;
+    s.worlds = Math.max(s.worlds, r.worlds);
+    s.coins += out.coins + out.bonus + out.worldCoins;
     keep(s);
     setResult(out);
     go("over");
     if (out.xp > 0 && shop.signedIn) void shop.awardXp("skyburn", out.xp);
-    if (top > 0) onFinish(top);
+    if (flightScore(top) > 0) onFinish(flightScore(top));
   };
   const settleRef = useRef(settle);
   settleRef.current = settle;
@@ -144,7 +151,8 @@ export default function SkyburnGame({ onFinish }: GameProps) {
   /** coins picked up before quitting or restarting are kept */
   const bankPartial = () => {
     const r = run.current;
-    if (r && phaseRef.current !== "over" && r.coins > 0) keep({ ...saveRef.current, coins: saveRef.current.coins + r.coins });
+    if (r && phaseRef.current !== "over" && (r.coins > 0 || r.worlds > 0))
+      keep({ ...saveRef.current, coins: saveRef.current.coins + r.coins + r.worldCoins, worlds: Math.max(saveRef.current.worlds, r.worlds) });
   };
   const leave = () => {
     starts.current++;
@@ -208,7 +216,8 @@ export default function SkyburnGame({ onFinish }: GameProps) {
         write(altText.current, altitude(r.h));
         write(speedText.current, `${Math.round(Math.abs(r.v)).toLocaleString()} m/s${r.warp > 1.5 ? ` · ×${Math.round(r.warp)}` : ""}`);
         write(zoneText.current, zoneName(r.zone));
-        write(coinText.current, r.coins.toLocaleString());
+        write(nextText.current, `${worldName(r.worlds)} in ${altitude(planet(r.worlds).at - r.h)}`);
+        write(coinText.current, (r.coins + r.worldCoins).toLocaleString());
         write(hullText.current, "♥".repeat(Math.max(0, r.hull)));
         if (heatBar.current) {
           heatBar.current.style.transform = `scaleX(${Math.min(1, r.heat).toFixed(3)})`;
@@ -339,6 +348,9 @@ export default function SkyburnGame({ onFinish }: GameProps) {
               <span ref={zoneText} className="sb-zone">
                 Launch
               </span>
+              <span ref={nextText} className="sb-next">
+                Moon
+              </span>
             </div>
             <div className="sb-right">
               <span className="sb-chip">
@@ -421,12 +433,22 @@ export default function SkyburnGame({ onFinish }: GameProps) {
                 <p className="sb-big">
                   {altitude(r.top)} {r.best ? <em>New best!</em> : <small>best {altitude(save.best)}</small>}
                 </p>
+                {r.worlds ? (
+                  <p className="sb-worlds-row" aria-label={`Worlds reached: ${r.worlds}`}>
+                    {Array.from({ length: r.worlds }, (_, i) => (
+                      <img key={i} src={worldPicture(planet(i).pic)} alt={planet(i).name} title={planet(i).name} width={40} height={40} />
+                    ))}
+                  </p>
+                ) : null}
                 {r.by ? <p className="sb-sub">Brought down by {r.by}.</p> : null}
+                <p className="sb-sub">
+                  Next: {planet(r.worlds).name}, {altitude(planet(r.worlds).at - r.top)} further
+                </p>
                 <p className="sb-sub">
                   {r.perfect} of {r.burns} burns perfect · best streak {r.streak}
                 </p>
                 <p className="sb-sub">
-                  +{(r.coins + r.bonus).toLocaleString()} coins ({r.coins} picked up, {r.bonus} for height)
+                  +{(r.coins + r.bonus + r.worldCoins).toLocaleString()} coins ({r.coins} picked up, {r.bonus} for height{r.worldCoins ? `, ${r.worldCoins} for worlds` : ""})
                   {r.xp > 0 && shop.signedIn ? ` · +${r.xp} XP` : ""}
                 </p>
                 <div className="sb-row">
@@ -528,8 +550,22 @@ export default function SkyburnGame({ onFinish }: GameProps) {
             <p className="sb-sub">Each rocket has its own upgrades, kept on this device.</p>
           </div>
         </div>
+        <section className="sb-route" aria-label="Worlds">
+          <h3>
+            Worlds <small>{save.worlds > PLANETS.length ? `all ${PLANETS.length}, and ${save.worlds - PLANETS.length} beyond` : `${save.worlds} of ${PLANETS.length}`}</small>
+          </h3>
+          <ol>
+            {PLANETS.map((p, i) => (
+              <li key={p.name} className={i < save.worlds ? "on" : ""}>
+                <img src={worldPicture(p.pic)} alt="" width={64} height={64} loading="lazy" />
+                <b>{worldName(i)}</b>
+                <small>{i < save.worlds ? "Reached" : altitude(p.at)}</small>
+              </li>
+            ))}
+          </ol>
+        </section>
         <p className="sb-sub sb-how">
-          Tap <b>Burn</b> (or Space) as the gauge hits green to launch, then each time the closing ring meets the circle: perfect timing pushes hardest. When a stage runs dry, tap to drop it. Lean with ← → to catch fuel and dodge.
+          Tap <b>Burn</b> (or Space) as the gauge hits green to launch, then each time the closing ring meets the circle: perfect timing pushes hardest. When a stage runs dry, tap to drop it. Lean with ← → to catch fuel and dodge. Reach a world and it swings you on, faster.
         </p>
       </div>
     </div>

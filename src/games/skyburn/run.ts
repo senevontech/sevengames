@@ -3,13 +3,13 @@
    The flight ends at the top of the climb (no fuel left and falling) or when the rocket is lost. */
 import {
   AHEAD, CELL_BURNS, COOL, GAUGE_BAND, GAUGE_PERIOD, GOOD, HAZARDS, LAUNCH_KICK, MIN_GAP, OVERDRIVE, OVERDRIVE_AT, PERFECT, PULSE, Q_SAFE, Q_SCALE,
-  QUALITY, RADIUS, STEP_HZ, TRACK, ZONES, air, cellGap, gravity, scrollSpeed, zoneAt,
+  QUALITY, RADIUS, STEP_HZ, TRACK, ZONES, air, cellGap, gravity, planet, scrollSpeed, warpMax, zoneAt,
   type Quality, type RocketSpec, type ThingKind,
 } from "./config";
 
 export type Phase = "pad" | "flying" | "ended";
 export type EndReason = "apogee" | "destroyed";
-export type RunEvent = "launch" | "burn" | "stage" | "empty" | "cell" | "coin" | "hit" | "overheat" | "overdrive" | "zone" | "apogee" | "destroyed";
+export type RunEvent = "launch" | "burn" | "stage" | "empty" | "cell" | "coin" | "hit" | "overheat" | "overdrive" | "zone" | "planet" | "apogee" | "destroyed";
 export type Thing = { kind: ThingKind; x: number; y: number; vx: number; vy: number; r: number; spin: number; gone: number; seed: number };
 /** a spent stage falling away */
 export type Drop = { stage: number; x: number; tilt: number; t: number; spin: number };
@@ -24,6 +24,9 @@ export function rng(seed: number) {
     return (s >>> 0) / 4294967296;
   };
 }
+
+/** seconds of safety after a hit */
+const SAFE = 1.2;
 
 export class Run {
   spec: RocketSpec;
@@ -60,8 +63,11 @@ export class Run {
   heat = 0;
   /** seconds the engine stays shut down after overheating */
   cut = 0;
-  /** a moment after a hit when nothing else can */
+  /** seconds as the player lives them (time below hurries while coasting) */
+  clock = 0;
+  /** a moment after a hit when nothing else can, on that clock */
   safeUntil = 0;
+  hitAt = -9;
   /** what hit the rocket */
   hitBy: ThingKind[] = [];
   /** time runs this much faster while coasting with dry tanks (the track does not) */
@@ -70,6 +76,10 @@ export class Run {
   hits = 0;
   coins = 0;
   zone = 0;
+  /** worlds reached so far, seconds since the last one, and the coins they gave */
+  worlds = 0;
+  worldAt = -99;
+  worldCoins = 0;
   /** the track: how far it has rolled (units), and what is on it */
   rolled = 0;
   things: Thing[] = [];
@@ -184,7 +194,7 @@ export class Run {
     if (this.ended) this.endT += dt;
     // coasting up with nothing left to burn: hurry to the top
     const coast = this.phase === "flying" && this.fuelLeft <= 0 && this.burnLeft <= 0 && this.v > 0;
-    this.warp = coast ? Math.min(10, this.warp + dt * 2.5) : Math.max(1, this.warp - dt * 20);
+    this.warp = coast ? Math.min(warpMax(this.h), this.warp + dt * 2.5) : Math.max(1, this.warp - dt * 20);
     this.acc = Math.min(this.acc + dt * this.warp, 0.1 * this.warp);
     const h = 1 / STEP_HZ;
     while (this.acc >= h) {
@@ -195,6 +205,7 @@ export class Run {
 
   private step(dt: number) {
     this.time += dt;
+    this.clock += dt / this.warp;
     const S = this.spec;
     if (this.phase === "pad") {
       // the gauge swings up and down
@@ -255,6 +266,7 @@ export class Run {
     }
 
     this.track(dt / this.warp);
+    if (!this.ended && this.h >= planet(this.worlds).at) this.swingBy();
 
     if (this.ended) return;
     if (this.h <= 0 && this.v < 0) {
@@ -328,14 +340,29 @@ export class Run {
         this.coins += n;
         this.onEvent("coin", n);
       } else if (HAZARDS.includes(t.kind)) {
-        if (this.time < this.safeUntil) continue;
-        this.safeUntil = this.time + 1.2;
+        if (this.clock < this.safeUntil) continue;
+        this.safeUntil = this.clock + SAFE;
+        this.hitAt = this.clock;
         if (this.v > 0) this.v *= 0.94;
         this.hitBy.push(t.kind);
         this.onEvent("hit");
         this.damage();
       }
     }
+  }
+
+  /** reached a world: swing round it, faster, with some fuel, coins and a heart back */
+  private swingBy() {
+    const p = planet(this.worlds);
+    this.worlds++;
+    this.worldAt = this.clock;
+    this.v = Math.max(0, this.v) + p.boost;
+    const S = this.spec.stages[this.stage];
+    this.fuel[this.stage] = Math.min(S.fuel, this.fuel[this.stage] + S.perBurn * p.burns);
+    this.hull = Math.min(this.spec.hull, this.hull + 1);
+    this.worldCoins += p.coins;
+    this.safeUntil = Math.max(this.safeUntil, this.clock + 3);
+    this.onEvent("planet", this.worlds);
   }
 
   private damage() {

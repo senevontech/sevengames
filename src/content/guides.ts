@@ -522,7 +522,7 @@ export const GUIDES: Record<string, Guide> = {
     ],
   },
   skyburn: {
-    intro: "Skyburn is an endless rocket game about timing. Launch a rocket off its pad and fire its engine in short burns, each one timed to a closing ring, to climb through the clouds, the stratosphere and into orbit. The better your rhythm, the higher it goes.",
+    intro: "Skyburn is an endless rocket game about timing. Launch a rocket off its pad and fire its engine in short burns, each one timed to a closing ring, to climb through the clouds, into orbit and on past the Moon, Mars, Jupiter and Saturn. The better your rhythm, the further it goes.",
     goal: "Reach the greatest height you can before the fuel runs out and the rocket coasts to the top of its climb.",
     how: [
       "On the pad, a pressure gauge swings up and down. Tap Burn while it is in the green band: a launch in the band leaves the pad fastest.",
@@ -530,8 +530,10 @@ export const GUIDES: Record<string, Guide> = {
       "Five perfect burns in a row light the overdrive, which adds thrust to every burn until the streak breaks.",
       "Rockets have two to four stages. When the stage burning runs dry, the next tap drops it and lights the one above, and the rocket is lighter from then on.",
       "Flying fast through thick air low down heats the hull. If it gets too hot, the engine shuts itself down for a moment and the streak is lost.",
-      "Lean left and right to pick up fuel cells, which top up the stage you are burning, and coins. Birds, planes, weather balloons, meteors, satellites, space junk and asteroids each cost one of the rocket's hearts; lose them all and the rocket is lost.",
-      "When every tank is empty the rocket coasts upward and time speeds up until it reaches the top of its climb. That height goes to the leaderboard.",
+      "Lean left and right to pick up fuel cells, which top up the stage you are burning, and coins. Birds, planes, weather balloons, meteors, satellites, space junk, asteroids and chunks of ice each cost one of the rocket's hearts; lose them all and the rocket is lost.",
+      "The route runs past the Moon, Mars, Jupiter, Saturn, Uranus and Neptune, then on to unknown worlds without end. You don't land: the rocket swings around each one and comes away faster, with fresh fuel, a repaired heart and bonus coins. The hangar shows which you have reached.",
+      "Each stretch has its own dangers: space junk before the Moon, an asteroid belt between Mars and Jupiter, ice around Saturn and beyond.",
+      "When every tank is empty the rocket coasts upward and time speeds up until it reaches the top of its climb. That height, in kilometres, goes to the leaderboard.",
     ],
     controls: [
       "Keyboard: Space, W, ↑ or Enter to burn, ← → or A D to lean, P or Esc to pause. A mouse click on the picture also burns.",
@@ -543,11 +545,12 @@ export const GUIDES: Record<string, Guide> = {
       "Each rocket has its own rhythm. Heavy rockets beat slowly; light ones beat fast with a tight window.",
       "Fuel cells refill the stage you are burning, so grab them before a stage runs dry rather than after.",
       "Spend coins on engines and tanks first, then the heat shield.",
+      "The Moon is 1,000 km up in this game. If your tanks are nearly dry close to a world, keep climbing: the swing around it refuels you.",
     ],
     faq: [
       { q: "How do I get more rockets?", a: "You start with the Sparrow. The Comet, Titan, Lumen and Phoenix are in the Skyburn shop for Chips. Each flies differently: more stages, a faster or slower rhythm, more thrust, more heat shielding or more hits." },
-      { q: "Where is my progress kept?", a: "Coins, upgrades and your best height are kept on the device you play on. Rockets you buy belong to your account." },
-      { q: "Is the height real?", a: "The physics is: gravity weakens with height, the air thins out and drag and heating depend on it. The fuel cells are a game rule, so a skilled flight can climb thousands of kilometres." },
+      { q: "Where is my progress kept?", a: "Coins, upgrades, your best height and the worlds you have reached are kept on the device you play on. Rockets you buy belong to your account." },
+      { q: "Is the height real?", a: "The physics is: gravity weakens with height, the air thins out and drag and heating depend on it. The distances are not. The planets are far closer together than the real ones (the real Moon is about 384,000 km away), gravity fades faster high up, and fuel cells and swing-by refuelling are game rules, so that a flight of a few minutes can reach them." },
     ],
   },
   swipeout: {

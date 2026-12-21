@@ -1,19 +1,20 @@
-/* Skyburn progress, kept on this device: coins, each rocket's upgrades, the highest flight, and
-   whether the how-to card has been seen. (Bought rockets live on the server, with the shop.) */
+/* Skyburn progress, kept on this device: coins, each rocket's upgrades, the highest flight and
+   how many worlds have been reached. (Bought rockets live on the server, with the shop.) */
 import { MAX_UPGRADE, type UpgradeKey } from "./config";
 
-export type Save = { coins: number; up: Record<string, Record<UpgradeKey, number>>; best: number; flights: number };
+export type Save = { coins: number; up: Record<string, Record<UpgradeKey, number>>; best: number; flights: number; worlds: number };
 const KEY = "senevon:skyburn";
 export const noUpgrades = (): Record<UpgradeKey, number> => ({ engine: 0, tanks: 0, hull: 0, fins: 0 });
 
 export function load(): Save {
-  const s: Save = { coins: 0, up: {}, best: 0, flights: 0 };
+  const s: Save = { coins: 0, up: {}, best: 0, flights: 0, worlds: 0 };
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<Save> | null;
     if (raw) {
       const num = (v: unknown, max: number) => Math.max(0, Math.min(max, Math.floor(Number(v) || 0)));
       s.coins = num(raw.coins, 99_999_999);
       s.best = num(raw.best, 4_000_000_000);
+      s.worlds = num(raw.worlds, 9999);
       s.flights = num(raw.flights, 9_999_999);
       for (const [id, u] of Object.entries(raw.up ?? {})) {
         const n = noUpgrades();

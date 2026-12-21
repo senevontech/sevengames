@@ -209,6 +209,70 @@
   font-weight: 800;
 }
 
+/* the worlds reached so far: dark shapes until you get there */
+.sb-route h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 900;
+}
+.sb-route h3 small {
+  margin-left: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.7;
+}
+.sb-route ol {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 14px 8px;
+  list-style: none;
+  border-radius: 18px;
+  color: #fff;
+  background: radial-gradient(ellipse at 30% 0%, #1b2547, #070a16 75%);
+}
+.sb-route li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  text-align: center;
+}
+.sb-route img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  filter: brightness(0.22) saturate(0.2);
+}
+.sb-route .on img {
+  filter: none;
+}
+.sb-route b {
+  font-size: 13px;
+}
+.sb-route small {
+  font-size: 11px;
+  opacity: 0.75;
+}
+.sb-route .on small {
+  color: #8dffb0;
+  opacity: 1;
+}
+.sb-worlds-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+}
+.sb-worlds-row img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
 /* ---------- the flight: dark controls over the picture, whatever the page theme ---------- */
 .sb-stage {
   --neu-bg: #343943;
@@ -288,10 +352,13 @@
   font-variant-numeric: tabular-nums;
   background: rgba(14, 18, 26, 0.62);
 }
+.sb-alt .sb-next {
+  color: #ffd36a;
+}
 /* fuel in each stage, the heat, the hits left */
 .sb-gauges {
   position: absolute;
-  top: calc(96px + var(--in-t));
+  top: calc(112px + var(--in-t));
   left: calc(12px + var(--in-l));
   display: flex;
   flex-direction: column;
@@ -480,6 +547,9 @@
 @media (max-width: 680px) {
   .sb-hangar {
     grid-template-columns: 1fr;
+  }
+  .sb-route ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .sb-scene {
     height: clamp(240px, 44vh, 380px);

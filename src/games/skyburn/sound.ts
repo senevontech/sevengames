@@ -113,7 +113,11 @@ export function sfx(e: RunEvent, v = 0) {
   else if (e === "hit") play("hit", 0.9);
   else if (e === "overheat") play("warning", 0.8);
   else if (e === "overdrive") play("overdrive", 0.7);
-  else if (e === "zone") play("zone", 0.55);
+  else if (e === "planet") {
+    play("overdrive", 0.9, 0.85);
+    play("finish", 0.7);
+    roar(1.3, 0.35, 1.6);
+  } else if (e === "zone") play("zone", 0.55);
   else if (e === "apogee") play("finish", 0.8);
   else if (e === "destroyed") play("boom", 1);
 }

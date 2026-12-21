@@ -1,9 +1,9 @@
 /* Skyburn's drawing: the sky darkening with height, the launch site falling away, clouds rushing past,
    the Earth curving below and then a globe, the Moon; the rocket with its stages, plume and smoke;
    the timing ring; what's on the track. Canvas 2D, from the Blender renders in art/. */
-import { GAUGE_BAND, OVERDRIVE_AT, R_EARTH, ZONES, air, scrollSpeed, type ThingKind } from "./config";
+import { GAUGE_BAND, OVERDRIVE_AT, R_EARTH, PLANETS, ZONES, air, planet, scrollSpeed, type ThingKind } from "./config";
 import type { Run, Thing } from "./run";
-import { CLOUDS, LAND, LIMB_HORIZON, art, padMeta, rocketMeta, stageArt } from "./art";
+import { CLOUDS, LAND, LIMB_HORIZON, art, padMeta, rocketMeta, stageArt, worldR } from "./art";
 import { capDpr, isLite } from "../../lib/perf";
 
 type G = CanvasRenderingContext2D;
@@ -236,7 +236,7 @@ function drawEarth(g: G, h: number, w: number, hh: number, horizonY: number) {
   const globe = art("space/earth");
   const fade = smooth(8_000, 15_000, h);
   if (fade <= 0) return;
-  const toGlobe = smooth(700_000, 1_600_000, h);
+  const toGlobe = smooth(240_000, 560_000, h);
   g.save();
   if (limb && toGlobe < 1) {
     // the horizon sinks from near the rocket to the foot of the screen, and curves more with height
@@ -248,7 +248,8 @@ function drawEarth(g: G, h: number, w: number, hh: number, horizonY: number) {
     g.fillRect(0, horizonY - lh * LIMB_HORIZON + lh - 1, w, hh);
   }
   if (globe && toGlobe > 0) {
-    const R = w * 0.62 * Math.pow(R_EARTH / Math.max(h, 1), 0.6);
+    // (it dwindles sooner than the real one would: the planets are nearer here too)
+    const R = Math.min(w, hh * 0.62) * 0.8 * Math.pow(1_000_000 / Math.max(h, 1), 1.05);
     const d = R * 2 * 1.08; // the render has a little room round the globe
     const cy = hh * 0.9 + Math.max(0, R - hh * 0.32);
     g.globalAlpha = toGlobe;
@@ -257,16 +258,88 @@ function drawEarth(g: G, h: number, w: number, hh: number, horizonY: number) {
   g.restore();
 }
 
-const MOON_AT = 384_000_000;
-function drawMoon(g: G, h: number, w: number, hh: number) {
-  const m = art("space/moon");
-  if (!m || h < 500_000) return;
-  const dist = Math.abs(MOON_AT - h) + 2_000_000;
-  const r = clamp(w * 0.05 * Math.pow(MOON_AT / dist, 0.75), 5, w * 0.7);
-  const y = hh * 0.42 - hh * 0.3 * Math.tanh((MOON_AT - h) / (MOON_AT * 0.25));
-  g.globalAlpha = smooth(500_000, 3_000_000, h);
-  g.drawImage(m, w * 0.74 - r, y - r, r * 2, r * 2);
+/* ---------- the worlds on the way out ---------- */
+
+/** how big each one looms as you swing by, against the screen's width */
+const LOOM: Record<string, number> = { moon: 0.52, mars: 0.56, jupiter: 0.95, saturn: 0.56, uranus: 0.6, neptune: 0.68, exo0: 0.6, exo1: 0.7, exo2: 0.56 };
+
+function drawGlobe(g: G, pic: string, x: number, y: number, R: number, alpha: number) {
+  const im = art(`worlds/${pic}`);
+  if (!im || alpha <= 0) return;
+  const d = R / worldR(pic);
+  g.globalAlpha = alpha;
+  g.drawImage(im, x - d / 2, y - d / 2, d, d);
   g.globalAlpha = 1;
+}
+
+/** which side each world passes on (1 = right). The sun is on the right, so the big banded ones
+ *  pass on the left, with their lit side towards the rocket. */
+const SIDE: Record<string, number> = { moon: 1, saturn: 1, neptune: 1, exo0: 1 };
+const sideOf = (n: number) => SIDE[planet(n).pic] ?? -1;
+const ROLL = 0.11;
+/** seconds until the next world at this speed */
+const etaOf = (run: Run) => (planet(run.worlds).at - run.h) / (Math.max(run.v, 30) * run.warp);
+
+/** the next world ahead, growing as it nears until it fills one side of the sky; and the last one,
+ *  falling away behind */
+function drawWorlds(g: G, run: Run, w: number, hh: number, y0: number) {
+  const W = Math.min(w, hh * 0.62);
+  if (run.worlds > 0) {
+    const n = run.worlds - 1;
+    const p = planet(n);
+    const s = sideOf(n);
+    const t = run.clock - run.worldAt;
+    const f = 1 / (1 + Math.pow(t * 0.75, 1.7));
+    const near = LOOM[p.pic] * W;
+    const R = mix(W * 0.07, near, f);
+    // it lingers behind for the first half of the way to the next
+    const left = 1 - smooth(0.3, 0.6, (run.h - p.at) / (planet(n + 1).at - p.at));
+    drawGlobe(g, p.pic, w / 2 + s * mix(w * 0.27, near * 0.86, f), mix(hh * 0.8, y0 - hh * 0.05, f), R, left);
+  }
+  const p = planet(run.worlds);
+  const s = sideOf(run.worlds);
+  const seen = run.worlds ? smooth(1.5, 4, run.clock - run.worldAt) : smooth(250_000, 420_000, run.h);
+  const f = Math.pow(1.6 / (1.6 + Math.max(0, etaOf(run))), 1.35);
+  const near = LOOM[p.pic] * W;
+  drawGlobe(g, p.pic, w / 2 + s * mix(w * 0.2, near * 0.86, f), mix(hh * 0.2, y0 - hh * 0.05, Math.pow(f, 0.8)), mix(W * 0.055, near, f), seen);
+}
+
+/** how far the sky rolls as the rocket swings round a world (rad) */
+function swingRoll(run: Run) {
+  const t = run.clock - run.worldAt;
+  if (run.worlds > 0 && t < 4) return -sideOf(run.worlds - 1) * ROLL * Math.exp(-((t / 1.3) ** 2));
+  return -sideOf(run.worlds) * ROLL * Math.exp(-((Math.max(0, etaOf(run)) / 1.3) ** 2));
+}
+
+/** the name of the world just reached and what it gave */
+function drawArrival(g: G, run: Run, w: number, hh: number) {
+  const t = run.clock - run.worldAt;
+  if (!run.worlds || t > 3.4) return;
+  const p = planet(run.worlds - 1);
+  const a = smooth(0, 0.25, t) * (1 - smooth(2.6, 3.4, t));
+  const y = hh * 0.35 - smooth(0, 0.5, t) * 8;
+  g.save();
+  g.globalAlpha = a;
+  g.textAlign = "center";
+  g.textBaseline = "alphabetic";
+  g.lineJoin = "round";
+  g.strokeStyle = "rgba(4,8,20,0.75)";
+  const title = p.name.replace("the ", "").toUpperCase();
+  let px = Math.min(46, w * 0.115);
+  g.font = `900 ${px}px system-ui, sans-serif`;
+  px *= Math.min(1, (w * 0.88) / g.measureText(title).width);
+  g.font = `900 ${px}px system-ui, sans-serif`;
+  g.lineWidth = 7;
+  g.strokeText(title, w / 2, y);
+  g.fillStyle = "#fff";
+  g.fillText(title, w / 2, y);
+  g.font = "800 14px system-ui, sans-serif";
+  g.lineWidth = 4;
+  const gain = `Swing-by: +${p.boost.toLocaleString()} m/s · fuel · +${p.coins.toLocaleString()} coins`;
+  g.strokeText(gain, w / 2, y + 24);
+  g.fillStyle = "#ffd36a";
+  g.fillText(gain, w / 2, y + 24);
+  g.restore();
 }
 
 /* ---------- clouds ---------- */
@@ -376,9 +449,10 @@ const DRIFTERS: Drifter[] = [
   { pic: "plane", from: 1_500, to: 15_000, k: 0.34, gap: 560, size: 0.09, a: 0.62 },
   { pic: "balloon", from: 9_000, to: 46_000, k: 0.4, gap: 430, size: 0.07, a: 0.6 },
   { pic: "streak", from: 42_000, to: 130_000, k: 0.6, gap: 260, size: 0.3, a: 0.6 },
-  { pic: "satellite", from: 90_000, to: 4e7, k: 0.3, gap: 520, size: 0.1, a: 0.6 },
-  { pic: "debris", from: 100_000, to: 4e9, k: 0.62, gap: 300, size: 0.026, a: 0.55 },
-  { pic: "rock", from: 250_000, to: 4e9, k: 0.45, gap: 340, size: 0.04, a: 0.6 },
+  { pic: "satellite", from: 90_000, to: 1_300_000, k: 0.3, gap: 520, size: 0.1, a: 0.6 },
+  { pic: "debris", from: 100_000, to: 1_600_000, k: 0.62, gap: 300, size: 0.026, a: 0.55 },
+  { pic: "rock", from: 900_000, to: 6_000_000, k: 0.45, gap: 210, size: 0.04, a: 0.6 },
+  { pic: "ice", from: 3_600_000, to: 4e9, k: 0.5, gap: 240, size: 0.034, a: 0.6 },
 ];
 
 function drawDrifters(g: G, h: number, w: number, hh: number, U: number, scroll: number, t: number) {
@@ -414,7 +488,7 @@ function drawDrifters(g: G, h: number, w: number, hh: number, U: number, scroll:
         g.stroke();
         continue;
       }
-      const im = art(`things/${d.pic === "debris" || d.pic === "rock" ? d.pic + Math.floor(q(6) * 3) : d.pic}`);
+      const im = art(`things/${d.pic === "debris" || d.pic === "rock" ? d.pic + Math.floor(q(6) * 3) : d.pic === "ice" ? d.pic + Math.floor(q(6) * 2) : d.pic}`);
       if (!im) continue;
       const f = size / Math.max(im.width, im.height);
       g.save();
@@ -522,7 +596,7 @@ function drawMarks(g: G, run: Run, w: number, hh: number, y0: number, best: numb
     if (y < -20) break;
     if (!ZONES.some((z) => z.from === m)) line(m, markText(m), "255,255,255", false);
   }
-  for (const z of ZONES) if (z.from) line(z.from, `${z.name} · ${markText(z.from)}`, "159,210,255", true);
+  for (const z of ZONES) if (z.from && !PLANETS.some((p) => p.at === z.from)) line(z.from, `${z.name} · ${markText(z.from)}`, "159,210,255", true);
   if (best > 300) line(best, "Your best", "255,196,84", true);
   g.restore();
 }
@@ -534,7 +608,7 @@ type Fx = { puffs: Puff[]; shift: number; last: number; blast: number; lastHit: 
 const fxs = new WeakMap<Run, Fx>();
 const fxOf = (r: Run) => {
   let f = fxs.get(r);
-  if (!f) fxs.set(r, (f = { puffs: [], shift: NaN, last: r.time, blast: -1, lastHit: -9, trail: 0, scroll: 0 }));
+  if (!f) fxs.set(r, (f = { puffs: [], shift: NaN, last: r.clock, blast: -1, lastHit: -9, trail: 0, scroll: 0 }));
   return f;
 };
 
@@ -617,11 +691,12 @@ function drawPlume(g: G, x: number, y: number, tilt: number, len: number, wid: n
 
 const PIC: Partial<Record<ThingKind, string>> = { fuel: "fuel", coin: "coin", bigcoin: "coinBig", plane: "plane", balloon: "balloon", satellite: "satellite" };
 /** drawn size (track units, the picture's longer side) against the radius it collides with */
-const SIZE: Record<ThingKind, number> = { fuel: 2.6, coin: 2.2, bigcoin: 2.2, bird: 2.6, plane: 3.3, balloon: 3.4, meteor: 2.4, satellite: 3.6, debris: 2.8, asteroid: 2.6 };
+const SIZE: Record<ThingKind, number> = { fuel: 2.6, coin: 2.2, bigcoin: 2.2, bird: 2.6, plane: 3.3, balloon: 3.4, meteor: 2.4, satellite: 3.6, debris: 2.8, asteroid: 2.6, ice: 2.6 };
 
 function pictureFor(t: Thing) {
   if (t.kind === "debris") return art(`things/debris${Math.floor(t.seed * 3)}`);
   if (t.kind === "asteroid" || t.kind === "meteor") return art(`things/rock${Math.floor(t.seed * 3)}`);
+  if (t.kind === "ice") return art(`things/ice${Math.floor(t.seed * 2)}`);
   const p = PIC[t.kind];
   return p ? art(`things/${p}`) : undefined;
 }
@@ -695,7 +770,7 @@ function drawThing(g: G, t: Thing, sx: number, sy: number, U: number, time: numb
     let w = (im.width / big) * size;
     const h = (im.height / big) * size;
     if (t.kind === "coin" || t.kind === "bigcoin") w *= 0.25 + 0.75 * Math.abs(Math.cos(time * 3 + t.seed * 6));
-    if (t.kind === "debris" || t.kind === "asteroid" || t.kind === "meteor") g.rotate(t.spin * (0.4 + t.seed));
+    if (t.kind === "debris" || t.kind === "asteroid" || t.kind === "ice" || t.kind === "meteor") g.rotate(t.spin * (0.4 + t.seed));
     else if (t.kind === "satellite") g.rotate(Math.sin(t.spin * 0.5 + t.seed * 6) * 0.25);
     else if (t.kind === "balloon") g.rotate(Math.sin(time * 1.2 + t.seed * 6) * 0.06);
     if (t.kind === "plane" && t.vx > 0) g.scale(-1, 1);
@@ -724,7 +799,8 @@ export const ROCKET_FILL = 0.62;
 export function drawRun(g: G, run: Run, id: string, w: number, hh: number, best = 0) {
   const d = Number((g.canvas as HTMLCanvasElement).dataset.dpr) || 1;
   g.setTransform(d, 0, 0, d, 0, 0);
-  const t = run.time;
+  // seconds as the player lives them (the run's own time hurries while coasting)
+  const t = run.clock;
   const fx = fxOf(run);
   const dt = Math.max(0, Math.min(0.1, t - fx.last));
   fx.last = t;
@@ -741,7 +817,7 @@ export function drawRun(g: G, run: Run, id: string, w: number, hh: number, best 
   // shake: launch, hits, the blast
   let shake = 0;
   if (run.phase !== "pad" && run.h < 400 && run.burnLeft > 0) shake = 1.6 * (1 - run.h / 400);
-  if (run.hitBy.length && run.time - (run.safeUntil - 1.2) < 0.3) shake = 5;
+  if (run.hitBy.length && run.clock - run.hitAt < 0.3) shake = 5;
   if (lost && run.endT < 0.6) shake = 8 * (1 - run.endT / 0.6);
   const ox = shake ? (Math.random() - 0.5) * shake : 0;
   const oy = shake ? (Math.random() - 0.5) * shake : 0;
@@ -750,18 +826,34 @@ export function drawRun(g: G, run: Run, id: string, w: number, hh: number, best 
 
   // how far and how fast the world slides past (the same as the things on the track)
   const pxs = run.phase === "flying" && run.v > 0 ? scrollSpeed(run.v) * U : 0;
-  fx.scroll += (pxs * dt) / Math.max(1, run.warp);
+  fx.scroll += pxs * dt;
+  const roll = run.h > 300_000 && !lost ? swingRoll(run) : 0;
+  g.save();
+  if (Math.abs(roll) > 0.002) {
+    g.translate(x0, y0);
+    g.rotate(roll);
+    // just enough larger that the corners stay covered
+    const a = Math.abs(roll);
+    const far = Math.max(y0, hh - y0);
+    const wide = Math.max(x0, w - x0);
+    const near = Math.min(x0, w - x0);
+    const up = Math.min(y0, hh - y0);
+    const grow = Math.max((wide * Math.cos(a) + far * Math.sin(a)) / near, (far * Math.cos(a) + wide * Math.sin(a)) / far, (up * Math.cos(a) + wide * Math.sin(a)) / up);
+    g.scale(grow, grow);
+    g.translate(-x0, -y0);
+  }
   drawSky(g, run.h, w, hh, t, fx.scroll, pxs);
   drawMilkyWay(g, run.h, w, hh, fx.scroll);
-  drawMoon(g, run.h, w, hh);
   // the rocket's tail (bottom of the whole stack at the start) on the deck at h = 0
   const mid = fx.shift;
   const tail0 = y0 + (m.stages[0][1] + m.stages[0][3] - mid) * k;
   const horizon = horizonAt(run.h, hh, tail0 + fieldAbove(mPx));
   drawEarth(g, run.h, w, hh, horizon);
+  if (run.h > 200_000) drawWorlds(g, run, w, hh, y0);
   drawLand(g, run.h, w, hh, horizon);
   drawHaze(g, run.h, w, hh, fx.scroll);
   drawDrifters(g, run.h, w, hh, U, fx.scroll, t);
+  g.restore();
   drawLaunchSite(g, w, hh, tail0 + run.h * mPx, mPx);
   drawClouds(g, run.h, w, hh, y0, false);
 
@@ -856,7 +948,10 @@ export function drawRun(g: G, run: Run, id: string, w: number, hh: number, best 
   for (const th of run.things) drawThing(g, th, x0 + th.x * U, y0 - th.y * U, U, t);
 
   drawClouds(g, run.h, w, hh, y0, true);
-  drawFlow(g, run.h, w, hh, fx.scroll, pxs, airD);
+  // a rush of streaks just after a swing-by
+  const rush = run.worlds ? 1 - smooth(0.4, 2.2, t - run.worldAt) : 0;
+  drawFlow(g, run.h, w, hh, fx.scroll, pxs * (1 + rush), airD + rush * 0.2);
+  drawArrival(g, run, w, hh);
 
   // the blast
   if (lost) {
@@ -878,8 +973,8 @@ export function drawRun(g: G, run: Run, id: string, w: number, hh: number, best 
   else if (!run.ended) drawRing(g, run, rx, y0, U);
 
   // hit flash
-  if (run.hitBy.length && run.time - (run.safeUntil - 1.2) < 0.35) {
-    g.fillStyle = `rgba(255,40,30,${(0.28 * (1 - (run.time - (run.safeUntil - 1.2)) / 0.35)).toFixed(3)})`;
+  if (run.hitBy.length && run.clock - run.hitAt < 0.35) {
+    g.fillStyle = `rgba(255,40,30,${(0.28 * (1 - (run.clock - run.hitAt) / 0.35)).toFixed(3)})`;
     g.fillRect(0, 0, w, hh);
   }
   g.restore();

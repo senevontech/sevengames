@@ -1,6 +1,7 @@
 /* Skyburn's pictures: renders of textured 3D models and scenes (how they are made: art/ART.md).
    meta.json says where each cropped picture sat in its render, so stages stack up exactly. */
 import META from "./art/meta.json";
+import { planet } from "./config";
 
 const FILES = import.meta.glob("./art/**/*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 
@@ -42,12 +43,16 @@ const stageSlots = (id: string) => rocketMeta(id).stages.map((_, k) => `rockets/
 export const loadRocket = (id: string) => Promise.all(stageSlots(id).map(fetchArt)).then(() => {});
 
 const WORLD = ["pad/pad", "pad/field", ...LAND.heights.map((_, i) => `land/land${i}`), ...CLOUDS.map((c) => `clouds/${c}`), ...Object.keys(THINGS).map((t) => `things/${t}`), "things/coin", "things/coinBig"];
-const SPACE = ["space/limb", "space/earth", "space/moon"];
+const SPACE = ["space/limb", "space/earth"];
+/** globe radius against the width of its (square) picture */
+export const worldR = (pic: string) => (META.worlds as Record<string, { r: number }>)[pic]?.r ?? 0.48;
+/** the n-th world's picture and the one after it, fetched on the way */
+export const loadWorlds = (n: number) => Promise.all([planet(n), planet(n + 1)].map((p) => fetchArt(`worlds/${p.pic}`))).then(() => {});
 
 /** what the launch and the first minute need, then the rest of the way up behind it */
 export function loadFlight(id: string) {
   const first = Promise.all([loadRocket(id), ...WORLD.map(fetchArt)]).then(() => {});
-  void first.then(() => Promise.all(SPACE.map(fetchArt)));
+  void first.then(() => Promise.all([...SPACE.map(fetchArt), loadWorlds(0)]));
   return first;
 }
 

@@ -5,3 +5,6 @@ const DIRS: Record<string, string> = { "skr:sparrow": "sparrow", "skr:comet": "c
 export const ROCKET_IDS = Object.keys(DIRS);
 /** the shop's and the hangar's picture of a rocket */
 export const rocketPicture = (id: string) => pics[`./art/rockets/${DIRS[id]}/picture.webp`];
+
+const worlds = import.meta.glob("./art/worlds/*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+export const worldPicture = (pic: string) => worlds[`./art/worlds/${pic}.webp`];
