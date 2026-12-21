@@ -521,6 +521,35 @@ export const GUIDES: Record<string, Guide> = {
       { q: "Where is my progress kept?", a: "Stars and best scores are kept on the device you play on. Landers you buy belong to your account." },
     ],
   },
+  skyburn: {
+    intro: "Skyburn is an endless rocket game about timing. Launch a rocket off its pad and fire its engine in short burns, each one timed to a closing ring, to climb through the clouds, the stratosphere and into orbit. The better your rhythm, the higher it goes.",
+    goal: "Reach the greatest height you can before the fuel runs out and the rocket coasts to the top of its climb.",
+    how: [
+      "On the pad, a pressure gauge swings up and down. Tap Burn while it is in the green band: a launch in the band leaves the pad fastest.",
+      "In flight, each tap fires the engine for a little over half a second. A ring closes around the rocket: tap just as it meets the circle for a perfect burn. A little early or late is a good burn, further off is a miss. Every burn uses the same fuel, so a perfect one gives the most height for it.",
+      "Five perfect burns in a row light the overdrive, which adds thrust to every burn until the streak breaks.",
+      "Rockets have two to four stages. When the stage burning runs dry, the next tap drops it and lights the one above, and the rocket is lighter from then on.",
+      "Flying fast through thick air low down heats the hull. If it gets too hot, the engine shuts itself down for a moment and the streak is lost.",
+      "Lean left and right to pick up fuel cells, which top up the stage you are burning, and coins. Birds, planes, weather balloons, meteors, satellites, space junk and asteroids each cost one of the rocket's hearts; lose them all and the rocket is lost.",
+      "When every tank is empty the rocket coasts upward and time speeds up until it reaches the top of its climb. That height goes to the leaderboard.",
+    ],
+    controls: [
+      "Keyboard: Space, W, ↑ or Enter to burn, ← → or A D to lean, P or Esc to pause. A mouse click on the picture also burns.",
+      "Phone: the two lean buttons on the left and the round Burn button on the right. The game fills the screen upright.",
+    ],
+    tips: [
+      "Find the rhythm before chasing streaks: tap as the ring meets the circle, not when you see the colour change.",
+      "Down in the thick air, a missed or skipped beat can save you from overheating. Up high, burn on every beat.",
+      "Each rocket has its own rhythm. Heavy rockets beat slowly; light ones beat fast with a tight window.",
+      "Fuel cells refill the stage you are burning, so grab them before a stage runs dry rather than after.",
+      "Spend coins on engines and tanks first, then the heat shield.",
+    ],
+    faq: [
+      { q: "How do I get more rockets?", a: "You start with the Sparrow. The Comet, Titan, Lumen and Phoenix are in the Skyburn shop for Chips. Each flies differently: more stages, a faster or slower rhythm, more thrust, more heat shielding or more hits." },
+      { q: "Where is my progress kept?", a: "Coins, upgrades and your best height are kept on the device you play on. Rockets you buy belong to your account." },
+      { q: "Is the height real?", a: "The physics is: gravity weakens with height, the air thins out and drag and heating depend on it. The fuel cells are a game rule, so a skilled flight can climb thousands of kilometres." },
+    ],
+  },
   swipeout: {
     intro: "Swipeout is a 3D obstacle race for up to eight runners. Run, jump and duck through spinning bars, swinging hammers, falling tiles, pushers and fake doors, and shove your rivals on the way.",
     goal: "Reach the finish line first.",

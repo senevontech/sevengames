@@ -10,6 +10,7 @@ import {
   Calculator,
   Car,
   Moon,
+  Rocket,
   CircleDot,
   Columns3,
   Copy,
@@ -72,6 +73,7 @@ const byEngine: Record<string, LucideIcon> = {
   swipeout: Flag,
   ridgeway: Car,
   touchdown: Moon,
+  skyburn: Rocket,
 };
 
 const byId: Record<string, LucideIcon> = {

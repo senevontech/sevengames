@@ -283,6 +283,18 @@ export const HOW_TO_PLAY: Record<string, HowTo> = {
     ],
     controls: ["Space / Shift thrust · WASD or arrows lean · C camera · P pause", "Phone: stick on the left to lean, Thrust on the right"],
   },
+  skyburn: {
+    steps: [
+      { icon: "🚀", title: "Launch", text: "A gauge swings up and down beside the rocket. Tap Burn while it is in the green band for the strongest launch." },
+      { icon: "⭕", title: "Burns", text: "Each tap fires the engine for a moment. A ring closes around the rocket: tap as it meets the circle. Perfect timing pushes hardest; early or late is weaker, for the same fuel." },
+      { icon: "🔥", title: "Streak", text: "Five perfect burns in a row light the overdrive: extra thrust until you miss the beat." },
+      { icon: "🧱", title: "Stages", text: "When a stage runs dry, tap to drop it and light the next one up. The rocket gets lighter every time." },
+      { icon: "🌡️", title: "Heat", text: "Going too fast in thick air heats the hull. Too hot and the engine shuts down for a moment, so ease off low down." },
+      { icon: "↔️", title: "Steer", text: "Lean left and right to catch green fuel cells and coins, and to dodge birds, planes, balloons, meteors, satellites and junk. Each hit costs a heart." },
+      { icon: "🏔️", title: "Height", text: "When the fuel is gone the rocket coasts to the top of its climb. That height goes to the leaderboard, and coins buy upgrades." },
+    ],
+    controls: ["Space, W or ↑ to burn · ← → or A D to lean · P pause", "Phone: lean buttons on the left, Burn on the right"],
+  },
   snakeladder: {
     steps: [
       { icon: "🎲", title: "Roll", text: "Tap the dice on your turn. Your token walks that many squares, following the numbers: left to right along the bottom row, then back the other way." },

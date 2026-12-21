@@ -19,6 +19,7 @@ export const GAME_SHOPS: Partial<Record<string, { scope: ShopScope | "carrom"; t
   spacefall: { scope: "spacefall", title: "Spacefall shop" },
   ridgeway: { scope: "ridgeway", title: "Ridgeway shop" },
   touchdown: { scope: "touchdown", title: "Touchdown shop" },
+  skyburn: { scope: "skyburn", title: "Skyburn shop" },
   carrom: { scope: "carrom", title: "Carrom shop" },
 };
 

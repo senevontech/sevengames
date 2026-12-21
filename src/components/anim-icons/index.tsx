@@ -73,6 +73,7 @@ import {
   MessageSquare as S_MessageSquare,
   Minimize2 as S_Minimize2,
   Moon as S_Moon,
+  Rocket as S_Rocket,
   Mountain as S_Mountain,
   Flag as S_Flag,
   MoveUpRight as S_MoveUpRight,
@@ -250,6 +251,7 @@ export const MessageCircleOff = make("MessageCircleOff", S_MessageCircleOff);
 export const MessageSquare = make("MessageSquare", S_MessageSquare);
 export const Minimize2 = make("Minimize2", S_Minimize2);
 export const Moon = make("Moon", S_Moon);
+export const Rocket = make("Rocket", S_Rocket);
 export const Mountain = make("Mountain", S_Mountain);
 export const Flag = make("Flag", S_Flag);
 export const MoveUpRight = make("MoveUpRight", S_MoveUpRight);

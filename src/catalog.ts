@@ -46,7 +46,8 @@ export type GameEngine =
   | "spacefall"
   | "swipeout"
   | "ridgeway"
-  | "touchdown";
+  | "touchdown"
+  | "skyburn";
 
 export type Game = {
   id: string;
@@ -521,6 +522,17 @@ export const games: Game[] = [
     minutes: 5,
     accent: "#5ef0c8",
     description: "Fly a lander down onto the Moon, Mars and Europa in 3D. Fire the engine, lean to steer, and touch down softly and upright inside the ring before the fuel runs out. 30 missions, or an endless survey for the leaderboard.",
+  },
+  {
+    id: "skyburn",
+    title: "Skyburn",
+    category: "Action",
+    kind: "builtin",
+    engine: "skyburn",
+    difficulty: "Medium",
+    minutes: 3,
+    accent: "#ff8a3d",
+    description: "How high can your rocket go? Launch on the gauge, then fire each burn as the ring closes: perfect timing pushes hardest. Drop empty stages, catch fuel cells, and dodge birds, planes, meteors and space junk on the way to orbit and beyond.",
   },
   {
     id: "swipeout",

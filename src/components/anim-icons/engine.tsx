@@ -107,6 +107,7 @@ const R: Record<string, Recipe> = {
   MessageSquare: nod,
   Minimize2: { svg: { scale: [1, 0.82, 1] } },
   Moon: { svg: { rotate: [0, -20, 10, 0] } },
+  Rocket: { svg: { x: [0, 2, 0], y: [0, -3, 0] } },
   Mountain: pop,
   Flag: { svg: { rotate: [0, -8, 5, 0] }, origin: [0.15, 1], dur: 0.6 },
   MoveUpRight: { svg: { x: [0, 2, 0], y: [0, -2, 0] }, dur: 0.45 },

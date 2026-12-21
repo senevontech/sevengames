@@ -32,6 +32,8 @@ import { PieceSvg } from "../games/chess/pieces";
 import { VEHICLES } from "../games/ridgeway/config";
 import { LANDERS } from "../games/touchdown/config";
 import { landerPicture } from "../games/touchdown/pictures";
+import { ROCKETS } from "../games/skyburn/config";
+import { rocketPicture } from "../games/skyburn/pictures";
 import "../pages/account.css";
 import "./shop.css";
 import "../games/arrows.css";
@@ -39,10 +41,10 @@ import "../games/arrows.css";
 /** Ridgeway vehicles are painted on a canvas: load that only when its shop is open */
 const VehiclePreview = lazy(() => import("../games/ridgeway/VehiclePreview"));
 
-type Tab = "skins" | "fx" | "boards" | "heads" | "frames" | "boosters" | "chessBoards" | "chessPieces" | "ludoBoards" | "ludoDice" | "ludoTokens" | "poolTables" | "poolCues" | "tuneInst" | "tuneBeats" | "tuneStudio" | "sfShips" | "sfSkies" | "rwVehicles" | "tdLanders";
+type Tab = "skins" | "fx" | "boards" | "heads" | "frames" | "boosters" | "chessBoards" | "chessPieces" | "ludoBoards" | "ludoDice" | "ludoTokens" | "poolTables" | "poolCues" | "tuneInst" | "tuneBeats" | "tuneStudio" | "sfShips" | "sfSkies" | "rwVehicles" | "tdLanders" | "sbRockets";
 
 /** Which shop: one per game (shown inside that game), plus avatar frames on the Tokens page. */
-export type ShopScope = "arrows" | "chess" | "ludo" | "pool" | "tune" | "spacefall" | "ridgeway" | "touchdown" | "frames";
+export type ShopScope = "arrows" | "chess" | "ludo" | "pool" | "tune" | "spacefall" | "ridgeway" | "touchdown" | "skyburn" | "frames";
 
 const SCOPES: Record<ShopScope, { title: string; sub: string; tabs: { id: Tab; label: string }[] }> = {
   arrows: {
@@ -108,6 +110,11 @@ const SCOPES: Record<ShopScope, { title: string; sub: string; tabs: { id: Tab; l
     sub: "Landers for Touchdown. Each one flies differently: engine, fuel, legs and how quickly it leans. Yours to keep.",
     tabs: [{ id: "tdLanders", label: "Landers" }],
   },
+  skyburn: {
+    title: "Skyburn shop",
+    sub: "Rockets for Skyburn. Each one flies differently: stages, rhythm, thrust and toughness, with its own upgrades. Yours to keep.",
+    tabs: [{ id: "sbRockets", label: "Rockets" }],
+  },
   frames: {
     title: "Avatar frames",
     sub: "A frame around your picture, shown in every game and on leaderboards.",
@@ -115,7 +122,7 @@ const SCOPES: Record<ShopScope, { title: string; sub: string; tabs: { id: Tab; l
   },
 };
 
-const GAME_NAMES: Record<string, string> = { chess: "Chess", ludo: "Ludo", arrows: "Arrows", carrom: "Carrom", pool: "Pool", tune: "Draw a Tune", spacefall: "Spacefall", ridgeway: "Ridgeway", touchdown: "Touchdown" };
+const GAME_NAMES: Record<string, string> = { chess: "Chess", ludo: "Ludo", arrows: "Arrows", carrom: "Carrom", pool: "Pool", tune: "Draw a Tune", spacefall: "Spacefall", ridgeway: "Ridgeway", touchdown: "Touchdown", skyburn: "Skyburn" };
 
 /* defaults when nothing is equipped in a slot */
 const SLOT_DEFAULT: Partial<Record<ShopSlot, string>> = {
@@ -131,6 +138,7 @@ const SLOT_DEFAULT: Partial<Record<ShopSlot, string>> = {
   sf_sky: "sfsky:journey",
   rw_vehicle: "rwveh:jeep",
   td_lander: "tdland:pathfinder",
+  sb_rocket: "skr:sparrow",
 };
 
 /** A corner of a chess board with a few pieces. */
@@ -785,6 +793,18 @@ export default function ShopSection({ scope, embedded = false }: { scope: ShopSc
                     <h3>{v.name}</h3>
                     <p>{v.blurb}</p>
                     {cosmetic(id, "rw_vehicle", v.name)}
+                  </li>
+                ))
+              : null}
+            {tab === "sbRockets"
+              ? Object.entries(ROCKETS).map(([id, r]) => (
+                  <li key={id} className="ac-card shop-card">
+                    <div className="shop-preview shop-sb">
+                      <img src={rocketPicture(id)} alt="" loading="lazy" />
+                    </div>
+                    <h3>{r.name}</h3>
+                    <p>{r.blurb}</p>
+                    {cosmetic(id, "sb_rocket", r.name)}
                   </li>
                 ))
               : null}

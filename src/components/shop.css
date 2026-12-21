@@ -754,6 +754,23 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 35%, transparent), 0 8px 18px -8px var(--c);
 }
 
+/* Skyburn: the rocket's picture, climbing across a sky */
+.shop-sb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 96px;
+  border-radius: 14px;
+  background: linear-gradient(170deg, #0b1630 0%, #27508f 70%, #6c9fd6 100%);
+}
+.shop-sb img {
+  height: 96px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+}
+
 /* Touchdown: the lander's picture, whole */
 .shop-td {
   display: flex;
