@@ -271,6 +271,18 @@ export const HOW_TO_PLAY: Record<string, HowTo> = {
     ],
     controls: ["→ / D gas · ← / A brake · ↑ / W nose up · ↓ / S nose down · P pause", "Phone: four arrow buttons, tilt on the left, brake and gas on the right"],
   },
+  touchdown: {
+    steps: [
+      { icon: "🔥", title: "Thrust", text: "Hold Thrust to fire the engine. It pushes along the lander's body and takes a moment to build up, so start braking early." },
+      { icon: "🕹️", title: "Lean", text: "The stick leans the lander, and a leaning engine pushes you across the ground. Lean away from where you are drifting to stop, then stand it upright again." },
+      { icon: "🎯", title: "Land", text: "Touch down inside the green ring, slowly (watch V/S), upright and without sliding. Too hard, too fast sideways, on a rock or on a slope and the lander is lost." },
+      { icon: "⛽", title: "Fuel", text: "Every second of thrust burns fuel, and the tank is only part full. Come down without hovering." },
+      { icon: "⭐", title: "Stars", text: "One star for landing in the ring, two for the inner ring, three for the inner ring with a quarter of your fuel left." },
+      { icon: "🪐", title: "Worlds", text: "The Moon has no air. Mars pulls harder and its wind pushes you off line. On Europa, jets of vapour burst out of the ice." },
+      { icon: "♾️", title: "Survey", text: "Land, take on some fuel and fly on to the next site until you crash. Your score goes to the leaderboard." },
+    ],
+    controls: ["Space / Shift thrust · WASD or arrows lean · C camera · P pause", "Phone: stick on the left to lean, Thrust on the right"],
+  },
   snakeladder: {
     steps: [
       { icon: "🎲", title: "Roll", text: "Tap the dice on your turn. Your token walks that many squares, following the numbers: left to right along the bottom row, then back the other way." },

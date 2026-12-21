@@ -492,6 +492,35 @@ export const GUIDES: Record<string, Guide> = {
       { q: "Where is my progress kept?", a: "Stars, coins and upgrades are kept on the device you play on. Vehicles you buy belong to your account." },
     ],
   },
+  touchdown: {
+    intro: "Touchdown is a 3D lander game. Fly a spacecraft down onto the Moon, Mars and Europa with one engine and a lean control, and set it down gently inside a small ring before the fuel runs out.",
+    goal: "Land softly, upright and on target in each of the 30 missions, or make as many landings in a row as you can in the endless survey.",
+    how: [
+      "Hold Thrust to fire the engine. It pushes along the lander's body, takes a moment to build up and a moment to die away, and burns fuel all the time it runs.",
+      "Leaning the lander points the engine to one side, which pushes you across the ground. To stop drifting, lean the other way, then stand it upright again before you touch down.",
+      "The readouts show your height (ALT), how fast you are coming down (V/S), how fast you are moving across (H/S) and how far the landing zone is. The arrow at the edge of the screen points to the zone when it is out of view.",
+      "A landing counts when the lander rests on its legs inside the ring. Come down faster than the legs can take, slide sideways, lean too far, land on a slope or hit a rock and the lander is wrecked.",
+      "Each mission gives one star for landing in the ring, two for landing in the inner ring, and three for the inner ring with a quarter of the fuel you started with still in the tank.",
+      "There are ten missions on each world. The Moon has no air and black shadows. Mars pulls almost twice as hard and its wind pushes you off line. On Europa, jets of vapour burst out of the ice and throw you upwards.",
+      "The survey is endless: after each landing you take on some fuel and fly to the next site, further away and harder. One crash ends it, and your score goes to the leaderboard. A world's survey opens after its fifth mission.",
+    ],
+    controls: [
+      "Keyboard: Space or Shift for thrust, W A S D or the arrow keys to lean, C to change the camera, P or Esc to pause.",
+      "Phone: drag the stick on the left to lean and hold the Thrust button on the right. The game always fills the screen sideways.",
+    ],
+    tips: [
+      "Burn early and steadily rather than late and hard. The engine needs a moment to build up.",
+      "Kill your sideways speed high up, then come straight down over the ring.",
+      "In the last few metres, aim for a sink rate of one or two metres a second.",
+      "On Mars, lean a little into the wind to hold your line.",
+      "On Europa, watch for the white columns of vapour and go round them.",
+      "The camera button switches to a view straight down from the lander, which makes the final metres easier to judge.",
+    ],
+    faq: [
+      { q: "How do I get more landers?", a: "You start with the Pathfinder. The Kestrel, Atlas, Vireo and Halcyon are in the Touchdown shop for Chips. Each flies differently: some are nimble with little fuel, some heavy with strong legs, and the Vireo has side jets." },
+      { q: "Where is my progress kept?", a: "Stars and best scores are kept on the device you play on. Landers you buy belong to your account." },
+    ],
+  },
   swipeout: {
     intro: "Swipeout is a 3D obstacle race for up to eight runners. Run, jump and duck through spinning bars, swinging hammers, falling tiles, pushers and fake doors, and shove your rivals on the way.",
     goal: "Reach the finish line first.",

@@ -754,6 +754,23 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 35%, transparent), 0 8px 18px -8px var(--c);
 }
 
+/* Touchdown: the lander's picture, whole */
+.shop-td {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 92px;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at center, #2b3442, #0b0e14 75%);
+}
+.shop-td img {
+  height: 92px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6));
+}
+
 /* Spacefall: ship lines (small and big stage side by side) and sky photos */
 .shop-sf {
   display: flex;

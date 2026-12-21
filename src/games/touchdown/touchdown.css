@@ -1,0 +1,679 @@
+/* Touchdown. Buttons follow the site's clay recipe (src/clay.css); panel colours follow the page.
+   --td-accent is the world's colour. */
+.td-surface {
+  --td-accent: #9fb4c8;
+  width: 100%;
+  max-width: 1080px !important;
+  gap: 0 !important;
+}
+.td-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(100%, 760px);
+  margin: 0 auto;
+}
+.td-banner {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: clamp(130px, 26vh, 220px);
+  overflow: hidden;
+  border-radius: 18px;
+  background-color: #111;
+  background-size: 160%;
+  background-position: 40% 55%;
+  color: #fff;
+}
+.td-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.75));
+}
+.td-banner img {
+  position: absolute;
+  right: 6%;
+  top: 8%;
+  height: 84%;
+  width: auto;
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.7));
+  z-index: 1;
+}
+.td-banner p {
+  position: relative;
+  z-index: 2;
+  max-width: 62%;
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.td-banner b {
+  font-size: 16px;
+  color: var(--td-accent);
+}
+.td-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.td-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+}
+.td-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  opacity: 0.78;
+}
+.td-bad {
+  color: #ff6a55;
+  opacity: 1;
+}
+.td-big {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 900;
+}
+.td-big small {
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0.7;
+}
+.td-big em {
+  font-size: 15px;
+  font-style: normal;
+  color: #ff9a3c;
+}
+.td-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ---------- clay buttons ---------- */
+.td-surface :is(.td-btn, .td-icon, .td-pick),
+.td-tabs button,
+.td-worlds button,
+.td-levels button {
+  border: 0;
+  font: inherit;
+  font-weight: 800;
+  color: inherit;
+  cursor: pointer;
+  background: var(--neu-bg, #2c2e33);
+  box-shadow:
+    inset 2px 2px 5px var(--clay-hi),
+    inset -3px -4px 8px var(--clay-lo),
+    0 7px 14px -6px var(--clay-drop);
+  transition:
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.td-surface .td-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 18px;
+  border-radius: 15px;
+  font-size: 14px;
+}
+.td-surface .td-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 13px;
+}
+.td-surface :is(.td-btn-main, .td-pick.on, .td-icon[aria-pressed="true"]),
+.td-tabs button.on,
+.td-worlds button.on {
+  color: #fff;
+  background: linear-gradient(150deg, #ffb273 0%, #ff8a3d 42%, #ec5f00 100%);
+  box-shadow:
+    inset 3px 3px 6px rgba(255, 238, 220, 0.6),
+    inset -4px -5px 9px rgba(170, 60, 0, 0.42),
+    0 9px 18px -6px rgba(236, 95, 0, 0.55);
+}
+.td-surface button:active:not(:disabled) {
+  transform: translateY(1px) scale(0.96);
+}
+.td-surface button:focus-visible {
+  outline: 3px solid #ff8a3d;
+  outline-offset: 2px;
+}
+.td-surface button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.td-tabs,
+.td-worlds {
+  display: flex;
+  gap: 8px;
+}
+.td-tabs button,
+.td-worlds button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 11px 8px;
+  border-radius: 15px;
+  font-size: 14px;
+}
+.td-worlds button {
+  padding: 8px 6px;
+  font-size: 13px;
+}
+.td-surface .td-pick {
+  padding: 8px 13px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+/* ---------- menu ---------- */
+.td-levels {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.td-levels button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 62px;
+  border-radius: 16px;
+}
+.td-levels b {
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1;
+}
+.td-stars {
+  display: inline-flex;
+  justify-content: center;
+  gap: 2px;
+}
+.td-stars svg {
+  color: rgba(127, 127, 127, 0.6);
+}
+.td-stars svg.on {
+  color: #f5a412;
+  fill: #ffc93c;
+}
+.td-endless {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 8px;
+  text-align: center;
+}
+
+/* ---------- hangar ---------- */
+.td-hangar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 18px;
+  align-items: center;
+}
+.td-show {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.td-show img {
+  width: auto;
+  height: 200px;
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.35));
+}
+.td-bars {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.td-bars li {
+  display: grid;
+  grid-template-columns: 82px 1fr;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.td-bars i {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: rgba(127, 127, 127, 0.3);
+}
+.td-bars i b {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: #ff8a3d;
+}
+.td-bars em {
+  font-style: normal;
+}
+
+/* ---------- the flight: dark controls over the picture, whatever the page theme ---------- */
+.td-stage {
+  --neu-bg: #343943;
+  --clay-hi: rgba(255, 255, 255, 0.18);
+  --clay-lo: rgba(0, 0, 0, 0.42);
+  --clay-drop: rgba(0, 0, 0, 0.55);
+  position: relative;
+  width: min(100%, calc((100dvh - 150px) * 1.78));
+  aspect-ratio: 16 / 9;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 18px;
+  color: #fff;
+  background: #000;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+.td-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.td-hud {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 64px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  pointer-events: none;
+}
+.td-read {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  font-variant-numeric: tabular-nums;
+  background: rgba(10, 14, 20, 0.62);
+}
+.td-read small {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  opacity: 0.7;
+}
+.td-read b {
+  min-width: 3.2ch;
+  font-size: 17px;
+  font-weight: 900;
+  text-align: right;
+}
+.td-read b[data-bad="true"] {
+  color: #ff6a55;
+}
+.td-fuel {
+  position: absolute;
+  left: 14px;
+  top: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+.td-fuel span {
+  display: flex;
+  align-items: flex-end;
+  width: 12px;
+  height: 92px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba(10, 14, 20, 0.62);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+.td-fuel i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #62d65a;
+  transform-origin: bottom;
+}
+.td-fuel i[data-low="true"] {
+  background: #ff5140;
+}
+.td-fuel small {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  opacity: 0.75;
+}
+.td-warn {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #fff;
+  pointer-events: none;
+  opacity: 0;
+}
+.td-warn[data-on="true"] {
+  opacity: 1;
+  background: rgba(214, 48, 30, 0.82);
+  animation: td-blink 0.6s steps(2) infinite;
+}
+@keyframes td-blink {
+  50% {
+    opacity: 0.55;
+  }
+}
+.td-note {
+  position: absolute;
+  left: 50%;
+  top: 32%;
+  transform: translateX(-50%);
+  max-width: 80%;
+  padding: 6px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+  background: rgba(10, 14, 20, 0.62);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+/* where the zone is: a ring on it, or an arrow at the edge pointing to it */
+.td-mark,
+.td-arrow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+}
+.td-mark::before {
+  content: "";
+  position: absolute;
+  left: -13px;
+  top: -13px;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #5ef0c8;
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(94, 240, 200, 0.8);
+}
+.td-arrow::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: -12px;
+  border-top: 12px solid transparent;
+  border-bottom: 12px solid transparent;
+  border-left: 22px solid #5ef0c8;
+  filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.8));
+}
+.td-tools {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* the stick, left thumb */
+.td-stick {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 45%;
+  height: 62%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 0 0 14px 22px;
+  touch-action: none;
+}
+.td-stick-base {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  background: rgba(10, 14, 20, 0.45);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.22),
+    0 8px 20px -8px rgba(0, 0, 0, 0.6);
+}
+.td-stick-base i {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #5a616e 0%, #3a404b 48%, #262a32 100%);
+  box-shadow:
+    inset 3px 3px 6px rgba(255, 255, 255, 0.22),
+    inset -4px -5px 9px rgba(0, 0, 0, 0.45),
+    0 6px 12px -4px rgba(0, 0, 0, 0.6);
+}
+.td-stick small {
+  width: 124px;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+  opacity: 0.75;
+}
+.td-thrust {
+  position: absolute;
+  right: 22px;
+  bottom: 18px;
+  width: 112px;
+  height: 112px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  color: #fff;
+  cursor: pointer;
+  background: linear-gradient(150deg, #ffb273 0%, #ff8a3d 42%, #d95600 100%);
+  box-shadow:
+    inset 3px 3px 6px rgba(255, 238, 220, 0.5),
+    inset -4px -5px 9px rgba(140, 50, 0, 0.45),
+    0 9px 18px -6px rgba(0, 0, 0, 0.6);
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease-out;
+}
+.td-thrust:active {
+  transform: scale(0.94);
+}
+.td-over {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  overflow: auto;
+  background: rgba(8, 10, 14, 0.6);
+}
+.td-wait {
+  font-weight: 800;
+}
+.td-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 560px;
+  padding: 20px 22px;
+  border-radius: 22px;
+  text-align: center;
+  background: #252a33;
+  box-shadow: 0 20px 50px -16px rgba(0, 0, 0, 0.7);
+}
+.td-card h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+}
+.td-points {
+  display: grid;
+  gap: 4px;
+  min-width: 240px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.td-points li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  opacity: 0.85;
+}
+
+/* phones: the whole screen, always sideways. `--in-*` are the notch and rounded corners as seen
+   from the game */
+.td-fly.is-full {
+  --in-t: env(safe-area-inset-top);
+  --in-r: env(safe-area-inset-right);
+  --in-b: env(safe-area-inset-bottom);
+  --in-l: env(safe-area-inset-left);
+  position: fixed !important;
+  inset: 0;
+  z-index: 2147483000;
+  display: block;
+  max-width: none !important;
+  padding: 0 !important;
+  background: #000;
+  container-type: size;
+}
+.is-full .td-stage {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+/* held upright: the game itself is turned a quarter, its top at the right-hand edge. If the phone
+   turns its own screen, this no longer applies and nothing jumps */
+@media (orientation: portrait) {
+  .td-fly.is-full {
+    --in-t: env(safe-area-inset-right);
+    --in-r: env(safe-area-inset-bottom);
+    --in-b: env(safe-area-inset-left);
+    --in-l: env(safe-area-inset-top);
+  }
+  .is-full .td-stage {
+    position: absolute;
+    top: 0;
+    left: 100%;
+    width: 100cqh;
+    height: 100cqw;
+    margin: 0;
+    transform: rotate(90deg);
+    transform-origin: top left;
+  }
+}
+.is-full .td-hud {
+  top: calc(10px + var(--in-t));
+  left: calc(12px + var(--in-l));
+  right: calc(64px + var(--in-r));
+}
+.is-full .td-fuel {
+  top: calc(58px + var(--in-t));
+  left: calc(14px + var(--in-l));
+}
+.is-full .td-tools {
+  top: calc(10px + var(--in-t));
+  right: calc(10px + var(--in-r));
+}
+.is-full .td-stick {
+  padding-left: calc(22px + var(--in-l));
+  padding-bottom: calc(12px + var(--in-b));
+}
+.is-full .td-thrust {
+  right: calc(22px + var(--in-r));
+  bottom: calc(16px + var(--in-b));
+}
+
+@media (max-width: 620px) {
+  .td-hangar {
+    grid-template-columns: 1fr;
+  }
+  .td-stage {
+    aspect-ratio: 4 / 5;
+  }
+  .td-levels {
+    gap: 8px;
+  }
+  .td-banner p {
+    max-width: 100%;
+  }
+  .td-banner img {
+    opacity: 0.5;
+  }
+}
+/* small screens and phones on their side: smaller controls and readouts */
+@media (max-height: 480px), (max-width: 620px) {
+  .td-banner {
+    height: 120px;
+  }
+  .td-read {
+    padding: 4px 8px;
+  }
+  .td-read b {
+    font-size: 14px;
+  }
+  .td-stick-base {
+    width: 104px;
+    height: 104px;
+  }
+  .td-stick small {
+    width: 104px;
+  }
+  .td-thrust {
+    width: 92px;
+    height: 92px;
+  }
+}
+@container (max-height: 420px) {
+  .td-read b {
+    font-size: 14px;
+  }
+}

@@ -30,6 +30,8 @@ import {
 } from "../lib/shopCatalog";
 import { PieceSvg } from "../games/chess/pieces";
 import { VEHICLES } from "../games/ridgeway/config";
+import { LANDERS } from "../games/touchdown/config";
+import { landerPicture } from "../games/touchdown/pictures";
 import "../pages/account.css";
 import "./shop.css";
 import "../games/arrows.css";
@@ -37,10 +39,10 @@ import "../games/arrows.css";
 /** Ridgeway vehicles are painted on a canvas: load that only when its shop is open */
 const VehiclePreview = lazy(() => import("../games/ridgeway/VehiclePreview"));
 
-type Tab = "skins" | "fx" | "boards" | "heads" | "frames" | "boosters" | "chessBoards" | "chessPieces" | "ludoBoards" | "ludoDice" | "ludoTokens" | "poolTables" | "poolCues" | "tuneInst" | "tuneBeats" | "tuneStudio" | "sfShips" | "sfSkies" | "rwVehicles";
+type Tab = "skins" | "fx" | "boards" | "heads" | "frames" | "boosters" | "chessBoards" | "chessPieces" | "ludoBoards" | "ludoDice" | "ludoTokens" | "poolTables" | "poolCues" | "tuneInst" | "tuneBeats" | "tuneStudio" | "sfShips" | "sfSkies" | "rwVehicles" | "tdLanders";
 
 /** Which shop: one per game (shown inside that game), plus avatar frames on the Tokens page. */
-export type ShopScope = "arrows" | "chess" | "ludo" | "pool" | "tune" | "spacefall" | "ridgeway" | "frames";
+export type ShopScope = "arrows" | "chess" | "ludo" | "pool" | "tune" | "spacefall" | "ridgeway" | "touchdown" | "frames";
 
 const SCOPES: Record<ShopScope, { title: string; sub: string; tabs: { id: Tab; label: string }[] }> = {
   arrows: {
@@ -101,6 +103,11 @@ const SCOPES: Record<ShopScope, { title: string; sub: string; tabs: { id: Tab; l
     sub: "Vehicles for Ridgeway. Each one drives differently and has its own upgrades. Yours to keep.",
     tabs: [{ id: "rwVehicles", label: "Vehicles" }],
   },
+  touchdown: {
+    title: "Touchdown shop",
+    sub: "Landers for Touchdown. Each one flies differently: engine, fuel, legs and how quickly it leans. Yours to keep.",
+    tabs: [{ id: "tdLanders", label: "Landers" }],
+  },
   frames: {
     title: "Avatar frames",
     sub: "A frame around your picture, shown in every game and on leaderboards.",
@@ -108,7 +115,7 @@ const SCOPES: Record<ShopScope, { title: string; sub: string; tabs: { id: Tab; l
   },
 };
 
-const GAME_NAMES: Record<string, string> = { chess: "Chess", ludo: "Ludo", arrows: "Arrows", carrom: "Carrom", pool: "Pool", tune: "Draw a Tune", spacefall: "Spacefall", ridgeway: "Ridgeway" };
+const GAME_NAMES: Record<string, string> = { chess: "Chess", ludo: "Ludo", arrows: "Arrows", carrom: "Carrom", pool: "Pool", tune: "Draw a Tune", spacefall: "Spacefall", ridgeway: "Ridgeway", touchdown: "Touchdown" };
 
 /* defaults when nothing is equipped in a slot */
 const SLOT_DEFAULT: Partial<Record<ShopSlot, string>> = {
@@ -123,6 +130,7 @@ const SLOT_DEFAULT: Partial<Record<ShopSlot, string>> = {
   sf_ship: "sfship:aegis",
   sf_sky: "sfsky:journey",
   rw_vehicle: "rwveh:jeep",
+  td_lander: "tdland:pathfinder",
 };
 
 /** A corner of a chess board with a few pieces. */
@@ -777,6 +785,18 @@ export default function ShopSection({ scope, embedded = false }: { scope: ShopSc
                     <h3>{v.name}</h3>
                     <p>{v.blurb}</p>
                     {cosmetic(id, "rw_vehicle", v.name)}
+                  </li>
+                ))
+              : null}
+            {tab === "tdLanders"
+              ? Object.entries(LANDERS).map(([id, l]) => (
+                  <li key={id} className="ac-card shop-card">
+                    <div className="shop-preview shop-td">
+                      <img src={landerPicture(id)} alt="" loading="lazy" />
+                    </div>
+                    <h3>{l.name}</h3>
+                    <p>{l.blurb}</p>
+                    {cosmetic(id, "td_lander", l.name)}
                   </li>
                 ))
               : null}

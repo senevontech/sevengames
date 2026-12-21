@@ -45,7 +45,8 @@ export type GameEngine =
   | "snakeladder"
   | "spacefall"
   | "swipeout"
-  | "ridgeway";
+  | "ridgeway"
+  | "touchdown";
 
 export type Game = {
   id: string;
@@ -509,6 +510,17 @@ export const games: Game[] = [
     minutes: 5,
     accent: "#e0701a",
     description: "Drive over the hills without landing on your roof. 30 levels through countryside, desert and snow, or an endless road for the leaderboard. Collect coins, upgrade your vehicle, and watch the fuel.",
+  },
+  {
+    id: "touchdown",
+    title: "Touchdown",
+    category: "Action",
+    kind: "builtin",
+    engine: "touchdown",
+    difficulty: "Hard",
+    minutes: 5,
+    accent: "#5ef0c8",
+    description: "Fly a lander down onto the Moon, Mars and Europa in 3D. Fire the engine, lean to steer, and touch down softly and upright inside the ring before the fuel runs out. 30 missions, or an endless survey for the leaderboard.",
   },
   {
     id: "swipeout",
