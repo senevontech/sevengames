@@ -73,6 +73,15 @@ function loadGround(w: number) {
 const landerFor = (id: string) => loadModel(landerModel(id)).catch(() => standInLander(LANDERS[id]));
 const rocksModel = () => loadModel("rocks").catch(() => null);
 
+/** the cameras, in the order the button goes through them */
+const CAMS: { id: CamMode; name: string; feed: string }[] = [
+  { id: "chase", name: "Chase camera", feed: "" },
+  { id: "hull", name: "Onboard camera", feed: "ONBOARD CAM" },
+  { id: "probe", name: "Descent camera", feed: "DESCENT CAM" },
+  { id: "orbit", name: "Orbital control", feed: "ORBITAL CONTROL" },
+];
+const nextCam = (c: CamMode) => CAMS[(CAMS.findIndex((x) => x.id === c) + 1) % CAMS.length];
+
 /** what the hangar shows of a lander: bars out of 1 */
 function ratings(s: LanderSpec) {
   const full = s.dry + s.fuel;
@@ -139,6 +148,8 @@ export default function TouchdownGame({ onFinish }: GameProps) {
     mark: useRef<HTMLElement>(null),
     arrow: useRef<HTMLElement>(null),
     knob: useRef<HTMLElement>(null),
+    track: useRef<HTMLElement>(null),
+    clock: useRef<HTMLElement>(null),
   };
   const keys = useRef(keysUp());
   const stick = useRef({ x: 0, y: 0, id: -1, cx: 0, cy: 0, thrust: false });
@@ -148,6 +159,15 @@ export default function TouchdownGame({ onFinish }: GameProps) {
   const say = (text: string, t = 2.2) => {
     note.current = { text, t };
   };
+
+  const switchCam = () => {
+    const c = nextCam(camRef.current);
+    camRef.current = c.id;
+    setCam(c.id);
+    say(c.name, 1.4);
+  };
+  const switchRef = useRef(switchCam);
+  switchRef.current = switchCam;
 
   const onEvent = (e: RunEvent, v?: number) => {
     sound.sfx(e, v);
@@ -360,6 +380,8 @@ export default function TouchdownGame({ onFinish }: GameProps) {
         }
       }
 
+      if (hud.track.current) hud.track.current.style.transform = `translate(${((S.lx + 1) / 2) * w}px, ${((1 - S.ly) / 2) * h}px)`;
+
       gauge -= dt;
       if (gauge <= 0) {
         gauge = 0.1;
@@ -370,6 +392,10 @@ export default function TouchdownGame({ onFinish }: GameProps) {
         write(hud.vs.current, vs.toFixed(1));
         write(hud.hs.current, hs.toFixed(1));
         write(hud.dist.current, String(Math.round(r.dist)));
+        if (hud.clock.current) {
+          const lost = L.state === "crashed" && camRef.current !== "orbit";
+          write(hud.clock.current, lost ? "SIGNAL LOST" : `T+${String(Math.floor(r.time / 60)).padStart(2, "0")}:${String(Math.floor(r.time % 60)).padStart(2, "0")}`);
+        }
         if (hud.vs.current) hud.vs.current.dataset.bad = String(L.state === "flying" && -vs > L.spec.legs && alt < 60);
         if (hud.hs.current) hud.hs.current.dataset.bad = String(L.state === "flying" && hs > 2.4 && alt < 25);
         if (hud.fuel.current) {
@@ -418,7 +444,7 @@ export default function TouchdownGame({ onFinish }: GameProps) {
       else if (k === "arrowup" || k === "w") K.f = on;
       else if (k === "arrowdown" || k === "s") K.b = on;
       else if (k === " " || k === "shift") K.thrust = on;
-      else if (on && !e.repeat && k === "c") setCam((c) => (c === "chase" ? "probe" : "chase"));
+      else if (on && !e.repeat && k === "c") switchRef.current();
       else if (on && !e.repeat && (k === "p" || k === "escape") && phaseRef.current !== "over") go(phaseRef.current === "paused" ? "flying" : "paused");
       else return;
       e.preventDefault();
@@ -523,6 +549,14 @@ export default function TouchdownGame({ onFinish }: GameProps) {
           <canvas ref={canvas} className="td-canvas" aria-label="Touchdown: the lander over the ground" />
           <span className="td-mark" ref={hud.mark} aria-hidden="true" />
           <span className="td-arrow" ref={hud.arrow} aria-hidden="true" />
+          {cam !== "chase" ? (
+            <div className="td-feed" aria-hidden="true">
+              {cam === "orbit" ? <i className="td-track" ref={hud.track} /> : null}
+              <span>
+                {CAMS.find((c) => c.id === cam)?.feed} <b ref={hud.clock}>T+00:00</b>
+              </span>
+            </div>
+          ) : null}
           <div className="td-hud" aria-hidden="true">
             <span className="td-read">
               <small>ALT</small>
@@ -567,7 +601,7 @@ export default function TouchdownGame({ onFinish }: GameProps) {
             <button type="button" className="td-icon" onClick={() => go(phase === "paused" ? "flying" : "paused")} disabled={phase === "over"} aria-label={phase === "paused" ? "Resume" : "Pause"}>
               {phase === "paused" ? <Play size={18} /> : <Pause size={18} />}
             </button>
-            <button type="button" className="td-icon" onClick={() => setCam(cam === "chase" ? "probe" : "chase")} aria-label={cam === "chase" ? "Look down from the lander" : "Watch from behind"} aria-pressed={cam === "probe"}>
+            <button type="button" className="td-icon" onClick={switchCam} aria-label={`Switch to ${nextCam(cam).name.toLowerCase()}`} title={nextCam(cam).name}>
               <Camera size={18} />
             </button>
             {soundButton}

@@ -14,13 +14,18 @@ import { REGION, WORLDS, type LanderSpec } from "./config";
 import type { Run } from "./run";
 import type { Terrain } from "./terrain";
 import type { WorldArt } from "./art";
+import { Exhaust } from "./exhaust";
 
 const G = 64; // cells across one ring
 const ZONE_COLOR = new THREE.Color(0x5ef0c8);
 
-export type CamMode = "chase" | "probe";
+/** chase: behind the lander; hull: bolted to its side; probe: straight down from under it;
+    orbit: the control centre overhead, through a long lens */
+export type CamMode = "chase" | "hull" | "probe" | "orbit";
+/** how far off the orbiter's camera is (m): far enough that the picture is nearly flat */
+const ORBIT_D = 1800;
 /** what the HUD needs from the view each frame */
-export type Screen = { zx: number; zy: number; zOn: boolean; zBehind: boolean };
+export type Screen = { zx: number; zy: number; zOn: boolean; zBehind: boolean; lx: number; ly: number };
 
 /* ---------------- ground ---------------- */
 
@@ -47,12 +52,28 @@ uniform vec3 uBelow;     // x, z, on
 uniform vec4 uEngine;    // position, strength
 uniform vec3 uEngineCol;
 uniform vec4 uFlash;     // position, strength
+uniform vec4 uBlast;     // where the exhaust hits: x, z, strength, reach
+uniform vec3 uBlastCol;
 uniform vec3 uHaze;
 uniform float uHazeD;
 uniform float uDetailOn;
+uniform float uZoom;     // a long lens brings the ground this much nearer
 varying vec3 vW;
 varying vec3 vN;
 varying vec3 vB;
+
+float hash(vec3 p) {
+  p = fract(p * 0.3183 + 0.1);
+  p *= 17.0;
+  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+float noise(vec3 x) {
+  vec3 i = floor(x);
+  vec3 f = fract(x);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+             mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
 
 float lit(vec3 n) { return max(dot(n, uSun), 0.0) + uAmb; }
 
@@ -79,7 +100,7 @@ void main() {
   float base = lit(B);
   // relief finer than the picture: light it here, relative to how the picture lit the smooth ground
   float k = clamp(lit(N) / base, 0.3, 2.2);
-  float dist = distance(cameraPosition, vW);
+  float dist = distance(cameraPosition, vW) * uZoom;
   if (uDetailOn > 0.5) {
     float m = smoothstep(0.32, 0.68, texture2D(uDetail, vW.xz / 71.0 + 0.21).b);
     float f1 = 1.0 - smoothstep(18.0, 140.0, dist);
@@ -96,6 +117,17 @@ void main() {
     }
   }
   col *= k;
+  // a sheet of dust racing outwards from under the exhaust, in streaks
+  if (uBlast.z > 0.01) {
+    vec2 b = vW.xz - uBlast.xy;
+    float r = length(b);
+    if (r < uBlast.w * 4.0) {
+      vec2 way = b / max(r, 0.01);
+      float n = noise(vec3(way * 11.0 + 20.0, 50.0 + r * 0.42 - mod(uZone.w, 40.0) * 5.0)) * 0.65 + noise(vec3(way * 27.0 + 40.0, 90.0 + r * 0.8 - mod(uZone.w, 40.0) * 9.0)) * 0.35;
+      float sheet = smoothstep(0.25, 0.8, n) * smoothstep(0.3, 2.5, r) * exp(-r / uBlast.w);
+      col = mix(col, uBlastCol * (0.55 + 0.9 * n), clamp(sheet * uBlast.z, 0.0, 0.9));
+    }
+  }
   // the engine and a crash light up the ground near them
   vec3 e = uEngine.xyz - vW;
   float de = dot(e, e);
@@ -261,6 +293,9 @@ void main() {
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   gl_PointSize = size * uScale / max(0.1, -mv.z);
   gl_Position = projectionMatrix * mv;
+  // judged as if nearer by its own size, so the ground doesn't slice a flat puff in half
+  vec4 near = projectionMatrix * vec4(mv.xy, min(mv.z + size * 0.7, mv.z * 0.3), 1.0);
+  gl_Position.z = near.z / near.w * gl_Position.w;
 }`;
 const partFrag = /* glsl */ `
 varying vec4 vTint;
@@ -399,7 +434,7 @@ export class View {
   renderer: THREE.WebGLRenderer;
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(55, 1, 0.3, 30000);
-  screen: Screen = { zx: 0, zy: 0, zOn: false, zBehind: false };
+  screen: Screen = { zx: 0, zy: 0, zOn: false, zBehind: false, lx: 0, ly: 0 };
   private lite: boolean;
   private rings: Ring[] = [];
   private groundMat: THREE.ShaderMaterial;
@@ -409,9 +444,15 @@ export class View {
   private lander: THREE.Group | null = null;
   private landerSpec: LanderSpec | null = null;
   private landerRoot = new THREE.Group();
-  private plume: THREE.Mesh;
-  private plumeMat: THREE.ShaderMaterial;
-  private nozzle: THREE.Sprite;
+  private exhaust: Exhaust;
+  /** where the exhaust meets the ground, and the ground's normal there */
+  private hit = new THREE.Vector3();
+  private hitN = new THREE.Vector3(0, 1, 0);
+  private lastLean = { x: 0, z: 0 };
+  private lastMode: CamMode = "chase";
+  /** the orbiter's lens: half the width of ground it frames (m) */
+  private frameHalf = NaN;
+  private pixels = 600;
   private dust: Particles;
   private glow: Particles;
   private debris: THREE.InstancedMesh;
@@ -462,9 +503,12 @@ export class View {
         uEngine: { value: new THREE.Vector4() },
         uEngineCol: { value: new THREE.Color(1, 0.75, 0.5) },
         uFlash: { value: new THREE.Vector4() },
+        uBlast: { value: new THREE.Vector4() },
+        uBlastCol: { value: new THREE.Color() },
         uHaze: { value: new THREE.Color() },
         uHazeD: { value: 0 },
         uDetailOn: { value: lite ? 0 : 1 },
+        uZoom: { value: 1 },
       },
     });
     this.shadowMat = new THREE.ShadowMaterial({ opacity: 0.85, depthWrite: false });
@@ -489,28 +533,8 @@ export class View {
     this.sun.shadow.normalBias = 0.04;
     this.scene.add(this.sun, this.sun.target, this.fill);
 
-    // the engine: a faint flame (in vacuum you barely see it) and a hot glow at the nozzle
-    this.plumeMat = new THREE.ShaderMaterial({
-      uniforms: { uT: { value: 0 }, uPow: { value: 0 } },
-      vertexShader: /* glsl */ `varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
-      fragmentShader: /* glsl */ `
-        uniform float uT; uniform float uPow; varying vec2 vU;
-        void main(){
-          float along = vU.y;            // 1 at the nozzle, 0 at the tip
-          float flick = 0.8 + 0.2 * sin(uT * 60.0 + along * 20.0) * sin(uT * 37.0);
-          float core = pow(along, 2.2) * (0.6 + 0.4 * pow(1.0 - abs(vU.x * 2.0 - 1.0), 2.0));
-          vec3 c = mix(vec3(1.0, 0.45, 0.15), vec3(0.75, 0.85, 1.0), pow(along, 3.0));
-          gl_FragColor = vec4(c * core * uPow * flick, 1.0);
-        }`,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
-    });
-    this.plume = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.9, 1, 16, 1, true), this.plumeMat);
-    this.plume.geometry.translate(0, -0.5, 0);
-    this.nozzle = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: 0xffb070, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-    this.landerRoot.add(this.plume, this.nozzle);
+    this.exhaust = new Exhaust(lite, this.glowTex);
+    this.landerRoot.add(this.exhaust.group);
     this.scene.add(this.landerRoot);
 
     this.dust = new Particles(lite ? 260 : 800, false);
@@ -550,8 +574,7 @@ export class View {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    this.dust.mat.uniforms.uScale.value = (h * dpr) / (2 * Math.tan((this.camera.fov * Math.PI) / 360));
-    this.glow.mat.uniforms.uScale.value = this.dust.mat.uniforms.uScale.value;
+    this.pixels = h * dpr;
   }
 
   /** the world's ground, light and sky */
@@ -568,6 +591,9 @@ export class View {
     u.uExposure.value = W.id === "moon" ? 1.05 : 1;
     u.uHaze.value.set(W.haze);
     u.uHazeD.value = W.hazeDensity;
+    u.uBlastCol.value.set(W.dust).multiplyScalar(W.id === "moon" ? 1.7 : 1.15);
+    u.uEngineCol.value.setRGB(1, W.drag > 0 ? 0.68 : 0.82, W.drag > 0 ? 0.42 : 0.66);
+    this.exhaust.light.color.copy(u.uEngineCol.value);
     this.sun.color.set(W.sunColor);
     this.sun.intensity = W.sunPower;
     this.fill.color.set(W.fill);
@@ -719,8 +745,7 @@ export class View {
     });
     this.landerRoot.add(model);
     this.shine();
-    this.plume.position.y = spec.clearance * 0.8;
-    this.nozzle.position.y = spec.clearance * 0.8;
+    this.exhaust.setNozzles(spec.nozzles);
     this.crashedSeen = false;
     this.debris.count = 0;
     this.bits = [];
@@ -734,6 +759,7 @@ export class View {
     this.bits = [];
     this.crashedSeen = false;
     this.flash = 0;
+    this.lastLean.x = this.lastLean.z = 0;
     if (this.lander) this.lander.visible = true;
     this.yaw = NaN;
     this.camera.position.set(NaN, NaN, NaN);
@@ -785,37 +811,94 @@ export class View {
     });
   }
 
-  /** dust kicked up by the engine near the ground */
-  private kick(run: Run, dt: number, alt: number) {
+  /** how strongly the exhaust scours the ground, 0..1: bigger engines reach it from higher up */
+  private blast(run: Run) {
+    const L = run.lander;
+    if (L.throttle < 0.08 || L.state === "crashed") return 0;
+    const reach = 26 * Math.sqrt(L.spec.thrust / 12000);
+    const far = this.hit.distanceTo(this.landerRoot.position);
+    return L.throttle * Math.max(0, 1 - far / reach) ** 1.4;
+  }
+
+  /** dust kicked up by the engine near the ground, from where the exhaust hits it */
+  private kick(run: Run, dt: number, power: number) {
+    if (power <= 0.01) return;
     const L = run.lander;
     const W = WORLDS[run.world];
-    if (L.throttle < 0.08 || alt > 32 || L.state === "crashed") return;
     const T = run.terrain;
-    const power = L.throttle * (1 - alt / 32);
+    const air = W.drag > 0;
     const n = Math.min(40, power * dt * (this.lite ? 120 : 360));
-    const col = new THREE.Color(W.dust);
+    // sunlit dust: brighter than the ground it came from where there is no air
+    const col = new THREE.Color(W.dust).multiplyScalar(W.id === "moon" ? 1.6 : 1);
+    // a leaning engine throws the dust the way its exhaust points
+    const ax = L.axis();
     for (let i = 0; i < n; i++) {
       const q = this.dust.spawn();
       const a = Math.random() * Math.PI * 2;
-      const r = Math.random() * 2;
-      q.x = L.p.x + Math.cos(a) * r;
-      q.z = L.p.z + Math.sin(a) * r;
+      const r = 1 + Math.random() * 2.2;
+      const cx = Math.cos(a);
+      const cz = Math.sin(a);
+      q.x = this.hit.x + cx * r;
+      q.z = this.hit.z + cz * r;
       q.y = T.h(q.x, q.z) + 0.15;
-      const v = (W.dustHang ? 6 + Math.random() * 10 : 18 + Math.random() * 30) * (0.4 + power);
-      q.vx = Math.cos(a) * v + L.v.x * 0.3;
-      q.vz = Math.sin(a) * v + L.v.z * 0.3;
-      q.vy = W.dustHang ? 0.5 + Math.random() * 2.5 : Math.random() * 1.2;
-      q.max = q.life = W.dustHang ? 1.8 + Math.random() * 2.2 : 0.7 + Math.random() * 0.6;
-      q.size = W.dustHang ? 1.5 + Math.random() * 2 : 0.6 + Math.random() * 0.8;
-      q.grow = W.dustHang ? 2.2 : 1.2;
+      const v = (air ? 7 + Math.random() * 11 : 20 + Math.random() * 32) * (0.4 + power) * Math.max(0.25, 1 - (cx * ax.x + cz * ax.z) * 1.6);
+      q.vx = cx * v;
+      q.vz = cz * v;
+      q.vy = air ? 0.5 + Math.random() * 2.5 : v * (0.01 + Math.random() * 0.05);
+      q.max = q.life = air ? 1.8 + Math.random() * 2.2 : 0.7 + Math.random() * 0.6;
+      q.size = air ? 1.5 + Math.random() * 2 : 0.5 + Math.random() * 0.8;
+      q.grow = air ? 2.4 : 1.4;
       q.r = col.r;
       q.g = col.g;
       q.b = col.b;
-      q.a = W.dustHang ? 0.32 : 0.42;
-      q.drag = W.dustHang ? 1.2 : 0.15;
+      q.a = air ? 0.32 : 0.34;
+      q.drag = air ? 1.2 : 0;
       q.grav = 0;
-      q.lift = W.dustHang ? 0.6 : 0;
+      q.lift = air ? 0.6 : 0;
     }
+  }
+
+  /** the small thrusters: short white puffs, for the side push and whenever the lander turns */
+  private puffs(run: Run, dt: number) {
+    const L = run.lander;
+    const S = L.spec;
+    const lx = (L.tx - this.lastLean.x) / Math.max(dt, 1e-3);
+    const lz = (L.tz - this.lastLean.z) / Math.max(dt, 1e-3);
+    this.lastLean.x = L.tx;
+    this.lastLean.z = L.tz;
+    if (L.state !== "flying" || L.fuel <= 0 || dt <= 0) return;
+    const jet = (dx: number, dz: number, y: number, out: number, k: number) => {
+      const l = Math.hypot(dx, dz);
+      if (l < 0.05) return;
+      const x = dx / l;
+      const z = dz / l;
+      const want = k * dt * (this.lite ? 70 : 150);
+      const n = Math.floor(want + Math.random());
+      const at = L.toWorld({ x: x * out, y, z: z * out }, { x: 0, y: 0, z: 0 });
+      for (let i = 0; i < n; i++) {
+        const q = this.glow.spawn();
+        const v = 9 + Math.random() * 7;
+        q.vx = L.v.x + x * v + (Math.random() - 0.5) * 2.5;
+        q.vy = L.v.y + (Math.random() - 0.5) * 2.5;
+        q.vz = L.v.z + z * v + (Math.random() - 0.5) * 2.5;
+        const f = Math.random() * dt;
+        q.x = at.x + x * v * f;
+        q.y = at.y;
+        q.z = at.z + z * v * f;
+        q.max = q.life = 0.12 + Math.random() * 0.1;
+        q.size = 0.16;
+        q.grow = 5;
+        q.r = 0.85;
+        q.g = 0.92;
+        q.b = 1;
+        q.a = 0.3;
+        q.drag = q.grav = q.lift = 0;
+      }
+    };
+    // the push is the other way from the gas
+    if (S.rcs > 0) jet(-L.side.x, -L.side.z, 1.55, 1.7, Math.hypot(L.side.x, L.side.z) / S.rcs);
+    // leaning towards +x: the thruster up on the -x side fires
+    if (Math.hypot(lx, lz) > S.tiltRate * 0.5) jet(-lx, -lz, S.height * 0.78, S.bodyR * 0.85, 0.7);
   }
 
   /** Europa's jets: vapour rising out of the cracks while they blow */
@@ -904,9 +987,16 @@ export class View {
     });
   }
 
-  frame(run: Run, dt: number, mode: CamMode) {
+  frame(run: Run, dt: number, want: CamMode) {
     const T = run.terrain;
     const L = run.lander;
+    // cameras on the lander are lost with it: watch the wreck from outside
+    const mode = L.state === "crashed" && want !== "orbit" ? "chase" : want;
+    if (mode !== this.lastMode) {
+      this.lastMode = mode;
+      this.camera.position.set(NaN, NaN, NaN); // a cut, not a swoop
+      this.frameHalf = NaN;
+    }
     const W = WORLDS[run.world];
     this.time += dt;
     const ground = T.h(L.p.x, L.p.z);
@@ -920,14 +1010,18 @@ export class View {
     this.landerRoot.quaternion.setFromUnitVectors(this.tmp.set(0, 1, 0), this.tmp2.set(ax.x, ax.y, ax.z));
     const S = this.landerSpec;
     const thr = L.state === "crashed" ? 0 : L.throttle;
-    this.plume.visible = thr > 0.02 && mode === "chase";
-    this.plume.scale.set(1 + thr * 0.3, 1.5 + thr * (S ? S.height * 0.9 : 3), 1 + thr * 0.3);
-    this.plumeMat.uniforms.uT.value = this.time;
-    this.plumeMat.uniforms.uPow.value = thr * (W.hazeDensity > 0 ? 0.55 : 0.35);
-    this.nozzle.visible = thr > 0.02 && mode === "chase";
-    this.nozzle.scale.setScalar(0.6 + thr * 1.6);
-    (this.nozzle.material as THREE.SpriteMaterial).opacity = 0.4 + thr * 0.6;
-    if (this.lander) this.lander.visible = mode === "chase" && L.state !== "crashed";
+    const air = W.drag > 0;
+    // follow the exhaust down to the ground (a couple of steps are plenty on these slopes)
+    let along = alt;
+    for (let i = 0; i < 3; i++) {
+      this.hit.set(L.p.x - ax.x * along, 0, L.p.z - ax.z * along);
+      this.hit.y = T.h(this.hit.x, this.hit.z);
+      along = Math.max(0, (L.p.y - this.hit.y) / Math.max(0.3, ax.y));
+    }
+    const gn = T.normal(this.hit.x, this.hit.z, { x: 0, y: 1, z: 0 });
+    this.hitN.set(gn.x, gn.y, gn.z);
+    const glow = this.exhaust.update(this.time, thr, air, mode !== "probe", this.landerRoot, this.hit, this.hitN);
+    if (this.lander) this.lander.visible = mode !== "probe" && L.state !== "crashed";
 
     if (L.state === "crashed" && !this.crashedSeen) {
       this.crashedSeen = true;
@@ -937,11 +1031,14 @@ export class View {
     const u = this.groundMat.uniforms;
     u.uZone.value.set(run.zone.x, run.zone.z, run.zone.r, this.time);
     u.uBelow.value.set(L.p.x, L.p.z, L.state === "flying" && alt < 400 ? 1 : 0);
-    const nz = this.tmp.set(0, S ? S.clearance * 0.8 : 0.5, 0).applyQuaternion(this.landerRoot.quaternion).add(this.landerRoot.position);
-    u.uEngine.value.set(nz.x, nz.y, nz.z, thr * 6);
+    const nz = this.tmp.set(0, S ? S.nozzles[0].y : 0.5, 0).applyQuaternion(this.landerRoot.quaternion).add(this.landerRoot.position);
+    u.uEngine.value.set(nz.x, nz.y, nz.z, glow * (W.id === "europa" ? 0.5 : 1.5));
+    const power = this.blast(run);
+    u.uBlast.value.set(this.hit.x, this.hit.z, power * (air ? 0.7 : W.id === "europa" ? 0.6 : 1), 5 + power * 9);
     u.uFlash.value.set(L.p.x, L.p.y + 2, L.p.z, this.flash * 30);
 
-    this.kick(run, dt, alt);
+    this.kick(run, dt, power);
+    this.puffs(run, dt);
     this.jets(run, dt);
     const gh = (x: number, z: number) => T.h(x, z);
     this.dust.update(dt, gh);
@@ -1006,6 +1103,10 @@ export class View {
       this.planet.scale.setScalar(8000 * W.planet.size);
     }
 
+    const lp = this.tmp.set(L.p.x + ax.x * (S ? S.height / 2 : 1.5), L.p.y + ax.y * (S ? S.height / 2 : 1.5), L.p.z + ax.z * (S ? S.height / 2 : 1.5)).project(this.camera);
+    this.screen.lx = lp.x;
+    this.screen.ly = lp.y;
+
     // where the zone is on screen, for the HUD
     const zp = this.tmp.set(run.zone.x, T.h(run.zone.x, run.zone.z), run.zone.z).project(this.camera);
     const behind = zp.z > 1;
@@ -1031,6 +1132,8 @@ export class View {
     if (Math.hypot(dx, dz) > 25 && L.state !== "crashed") {
       let d = want - this.yaw;
       d = Math.atan2(Math.sin(d), Math.cos(d));
+      // a camera bolted on stays put, unless the zone is well out of its sight
+      if (mode === "hull" && Math.abs(d) < 0.7) d = 0;
       this.yaw += d * Math.min(1, dt * 0.5);
     }
     const fx = Math.sin(this.yaw);
@@ -1042,6 +1145,38 @@ export class View {
       cam.position.set(p.x, p.y + 0.3, p.z);
       cam.up.set(fx, 0, fz);
       cam.lookAt(p.x + fx * 0.35, p.y - 1, p.z + fz * 0.35);
+    } else if (mode === "hull") {
+      // on a short arm off the hull's right side, looking down past the legs to the ground ahead.
+      // It leans with the lander and shakes with the engine.
+      cam.fov = 72;
+      const R = S ? S.bodyR : 1.6;
+      const q = this.landerRoot.quaternion;
+      const out = R + 1.1;
+      const shake = L.state === "flying" ? L.throttle * 0.006 : 0;
+      const jx = Math.sin(this.time * 97) * Math.sin(this.time * 61) * shake;
+      const jy = Math.sin(this.time * 113 + 1) * Math.sin(this.time * 71) * shake;
+      // (the ground's right is (-fz, fx) when looking along (fx, fz))
+      const at = this.tmp.set(-fz * out - fx * R * 1.1, size * 0.8 + 0.5, fx * out - fz * R * 1.1).applyQuaternion(q).add(this.landerRoot.position);
+      cam.position.copy(at);
+      cam.up.set(0, 1, 0).applyQuaternion(q);
+      const way = this.tmp2.set(fx * 0.8 + fz * (0.14 + jx), -0.82 + jy, fz * 0.8 - fx * (0.14 + jx)).applyQuaternion(q);
+      cam.lookAt(at.x + way.x, at.y + way.y, at.z + way.z);
+    } else if (mode === "orbit") {
+      // high overhead, drifting a little along its orbit; the lens keeps the lander and the zone in frame
+      const far = Math.hypot(dx, dz);
+      const half = Math.min(420, Math.max(size * 3.4, far * 0.46 + alt * 0.14 + run.zone.r * 0.6));
+      if (Number.isNaN(this.frameHalf)) this.frameHalf = half;
+      this.frameHalf += (half - this.frameHalf) * (1 - Math.exp(-dt * 1.5));
+      const near = L.state === "crashed" ? 0 : Math.min(0.5, Math.max(0, (far - 5) / 60));
+      const tx = L.p.x + dx * near;
+      const tz = L.p.z + dz * near;
+      const ty = L.p.y + (T.h(run.zone.x, run.zone.z) - L.p.y) * near;
+      const swing = this.yaw + Math.sin(this.time * 0.05) * 0.12;
+      const e = 1.05;
+      cam.fov = (2 * Math.atan(this.frameHalf / ORBIT_D) * 180) / Math.PI;
+      cam.position.set(tx - Math.sin(swing) * Math.cos(e) * ORBIT_D, ty + Math.sin(e) * ORBIT_D, tz + Math.cos(swing) * Math.cos(e) * ORBIT_D);
+      cam.up.set(0, 1, 0);
+      cam.lookAt(tx, ty, tz);
     } else {
       cam.fov = 55;
       cam.up.set(0, 1, 0);
@@ -1070,8 +1205,15 @@ export class View {
       cam.position.z += (cz - cam.position.z) * k;
       cam.lookAt(tx, ty, tz);
     }
-    cam.near = Math.min(8, Math.max(0.25, alt * 0.02));
+    cam.near = mode === "orbit" ? ORBIT_D * 0.3 : mode === "hull" ? 0.15 : Math.min(8, Math.max(0.25, alt * 0.02));
     cam.updateProjectionMatrix();
+    cam.updateMatrixWorld();
+    // a long lens: fine detail, line widths, haze and dust are as if that much nearer
+    const lens = Math.tan((cam.fov * Math.PI) / 360);
+    const zoom = mode === "orbit" ? lens / Math.tan((55 * Math.PI) / 360) : 1;
+    this.groundMat.uniforms.uZoom.value = zoom;
+    if (this.scene.fog instanceof THREE.FogExp2) this.scene.fog.density = WORLDS[run.world].hazeDensity * zoom;
+    this.dust.mat.uniforms.uScale.value = this.glow.mat.uniforms.uScale.value = this.pixels / (2 * lens);
   }
 
   dispose() {
@@ -1080,6 +1222,7 @@ export class View {
     this.groundMat.dispose();
     this.shadowMat.dispose();
     this.glowTex.dispose();
+    this.exhaust.dispose();
     this.dust.points.geometry.dispose();
     this.glow.points.geometry.dispose();
     for (const m of this.rocks) m.dispose();

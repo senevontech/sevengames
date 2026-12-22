@@ -280,6 +280,7 @@ export const HOW_TO_PLAY: Record<string, HowTo> = {
       { icon: "⭐", title: "Stars", text: "One star for landing in the ring, two for the inner ring, three for the inner ring with a quarter of your fuel left." },
       { icon: "🪐", title: "Worlds", text: "The Moon has no air. Mars pulls harder and its wind pushes you off line. On Europa, jets of vapour burst out of the ice." },
       { icon: "♾️", title: "Survey", text: "Land, take on some fuel and fly on to the next site until you crash. Your score goes to the leaderboard." },
+      { icon: "🎥", title: "Cameras", text: "The camera button goes through four views: behind the lander, bolted to its side, straight down, and from the control centre in orbit." },
     ],
     controls: ["Space / Shift thrust · WASD or arrows lean · C camera · P pause", "Phone: stick on the left to lean, Thrust on the right"],
   },

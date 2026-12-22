@@ -514,7 +514,7 @@ export const GUIDES: Record<string, Guide> = {
       "In the last few metres, aim for a sink rate of one or two metres a second.",
       "On Mars, lean a little into the wind to hold your line.",
       "On Europa, watch for the white columns of vapour and go round them.",
-      "The camera button switches to a view straight down from the lander, which makes the final metres easier to judge.",
+      "The camera button goes through four views: behind the lander, an onboard camera fixed to its side, one looking straight down, and the control centre in orbit. The orbital view is good for lining up on the ring, and the downward one for the final metres.",
     ],
     faq: [
       { q: "How do I get more landers?", a: "You start with the Pathfinder. The Kestrel, Atlas, Vireo and Halcyon are in the Touchdown shop for Chips. Each flies differently: some are nimble with little fuel, some heavy with strong legs, and the Vireo has side jets." },

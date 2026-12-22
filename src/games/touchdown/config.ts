@@ -33,6 +33,8 @@ export type LanderSpec = {
   height: number;
   /** half the body's width, for the shadow */
   bodyR: number;
+  /** engine bells: the middle of each one's mouth and its radius (as built in asset-sources/touchdown/landers.py) */
+  nozzles: { x: number; y: number; z: number; r: number }[];
 };
 
 export const LANDERS: Record<string, LanderSpec> = {
@@ -41,30 +43,35 @@ export const LANDERS: Record<string, LanderSpec> = {
     blurb: "The classic four-legged lander. Steady, forgiving and good at everything.",
     dry: 1500, fuel: 900, thrust: 12000, burn: 11, maxTilt: 0.52, tiltRate: 0.8, rcs: 0,
     legs: 3.2, slope: 0.25, footR: 2.3, feet: 4, clearance: 0.55, height: 3.6, bodyR: 1.6,
+    nozzles: [{ x: 0, y: 0.44, z: 0, r: 0.55 }],
   },
   "tdland:kestrel": {
     name: "Kestrel",
     blurb: "A small three-legged hopper. Light and nimble, with a small tank and delicate legs.",
     dry: 700, fuel: 420, thrust: 6800, burn: 6.2, maxTilt: 0.7, tiltRate: 1.5, rcs: 0,
     legs: 2.6, slope: 0.2, footR: 1.5, feet: 3, clearance: 0.4, height: 2.3, bodyR: 0.9,
+    nozzles: [{ x: 0, y: 0.33, z: 0, r: 0.34 }],
   },
   "tdland:atlas": {
     name: "Atlas",
     blurb: "A heavy cargo lander. Huge tank and tough wide legs, but slow to turn.",
     dry: 4200, fuel: 3100, thrust: 36000, burn: 33, maxTilt: 0.4, tiltRate: 0.5, rcs: 0,
     legs: 4.2, slope: 0.31, footR: 3.3, feet: 4, clearance: 0.8, height: 4.9, bodyR: 2.4,
+    nozzles: [{ x: 0.55, y: 0.64, z: 0, r: 0.42 }, { x: -0.42, y: 0.64, z: -0.42, r: 0.42 }, { x: -0.42, y: 0.64, z: 0.42, r: 0.42 }],
   },
   "tdland:vireo": {
     name: "Vireo",
     blurb: "Side thrusters push it sideways without leaning. Lines up on the target like no other.",
     dry: 1700, fuel: 1050, thrust: 14500, burn: 12.5, maxTilt: 0.5, tiltRate: 0.85, rcs: 1.5,
     legs: 3.2, slope: 0.25, footR: 2.3, feet: 4, clearance: 0.55, height: 3.2, bodyR: 1.7,
+    nozzles: [{ x: 0, y: 0.44, z: 0, r: 0.52 }],
   },
   "tdland:halcyon": {
     name: "Halcyon",
     blurb: "A tall modern lander with a powerful engine and a deep tank. Quick, but mind the tall body.",
     dry: 2600, fuel: 2300, thrust: 30000, burn: 19, maxTilt: 0.6, tiltRate: 1.0, rcs: 0,
     legs: 3.6, slope: 0.21, footR: 2.0, feet: 4, clearance: 0.6, height: 6.2, bodyR: 1.2,
+    nozzles: [{ x: 0, y: 0.48, z: 0, r: 0.72 }],
   },
 };
 export const DEFAULT_LANDER = "tdland:pathfinder";
