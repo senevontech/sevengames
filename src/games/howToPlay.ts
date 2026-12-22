@@ -271,6 +271,17 @@ export const HOW_TO_PLAY: Record<string, HowTo> = {
     ],
     controls: ["→ / D gas · ← / A brake · ↑ / W nose up · ↓ / S nose down · P pause", "Phone: four arrow buttons, tilt on the left, brake and gas on the right"],
   },
+  blindshot: {
+    steps: [
+      { icon: "🫥", title: "Hide", text: "Pick one of your five covers, choose how low you get, and shift a little to either side. You have 15 seconds." },
+      { icon: "👂", title: "Listen", text: "When it is your shot, a noise and a stir of dust come from two covers side by side. Your rival is behind one of them." },
+      { icon: "🎯", title: "Shoot", text: "Every cover can be shot through. Aim at where you think they are: tall covers hide someone standing or kneeling, low ones someone kneeling or lying flat." },
+      { icon: "❤️", title: "Damage", text: "A headshot ends the duel at once. The body takes the most after that; arms and legs only hurt." },
+      { icon: "🔁", title: "Swap", text: "After the shots you see where they really were. Then it is your turn to hide." },
+      { icon: "🏹", title: "Weapons", text: "The spear is free: one heavy throw. The bow, pistol and rifle are in the shop for Chips." },
+    ],
+    controls: ["Mouse: move to aim, click to fire, right-click for the rifle's scope · arrows and Space work too", "Phone: drag to aim, tap the round button to fire"],
+  },
   touchdown: {
     steps: [
       { icon: "🔥", title: "Thrust", text: "Hold Thrust to fire the engine. It pushes along the lander's body and takes a moment to build up, so start braking early." },

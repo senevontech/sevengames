@@ -74,6 +74,7 @@ const byEngine: Record<string, LucideIcon> = {
   ridgeway: Car,
   touchdown: Moon,
   skyburn: Rocket,
+  blindshot: Target,
 };
 
 const byId: Record<string, LucideIcon> = {

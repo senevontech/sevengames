@@ -771,7 +771,7 @@
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
 }
 
-/* Touchdown: the lander's picture, whole */
+/* Touchdown: the lander's picture, whole (and Blindshot's weapons) */
 .shop-td {
   display: flex;
   align-items: center;

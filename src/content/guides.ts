@@ -492,6 +492,36 @@ export const GUIDES: Record<string, Guide> = {
       { q: "Where is my progress kept?", a: "Stars, coins and upgrades are kept on the device you play on. Vehicles you buy belong to your account." },
     ],
   },
+  blindshot: {
+    intro: "Blindshot is a 3D duel for two. Each of you has five covers on your side of a yard. One player hides, the other guesses where and shoots straight through the cover, and then you swap. It is part aim, part reading the other person.",
+    goal: "Bring the other player's health from 100 to nothing before they do the same to you.",
+    how: [
+      "When it is your turn to hide, you have 15 seconds. Tap a cover to run behind it, choose how you hide, and drag to shift a little left or right. Behind a tall cover you stand or kneel. Behind a low one you kneel or lie flat.",
+      "When it is your turn to shoot, you hear a rustle and see dust between two covers that stand side by side. The other player is behind one of those two.",
+      "Every cover can be shot through, so aim at the spot where you think the head or body is. Your hands are least steady just after moving the aim, so let it settle before you fire.",
+      "A headshot ends the duel at once with any weapon. A hit to the body costs the most health after that, and arms and legs cost less.",
+      "After the last shot the view moves round behind the cover and shows where they really were. Spears and arrows stay stuck in the covers, so you can see what has been tried.",
+      "The spear gives you one throw a turn, but a body hit finishes the duel. The bow has two arrows, the pistol three rounds, and the rifle two rounds with a scope.",
+    ],
+    controls: [
+      "Mouse: move to aim and click to fire. Right-click or Shift looks through the rifle's scope.",
+      "Keyboard: arrow keys to aim or change cover, W and S for how you hide, A and D to shift, Space to fire or confirm.",
+      "Phone: tap a cover and drag to shift when hiding. When shooting, drag to aim and tap the round button. The game fills the screen sideways.",
+    ],
+    tips: [
+      "Don't go back to the same cover every turn. Senevi remembers, and so do people.",
+      "Kneeling behind a tall cover makes a shot at head height miss completely.",
+      "Lying flat gives the smallest target, but almost any hit from the front is close to the head.",
+      "With the pistol, spend the first two rounds on different covers.",
+      "Shift to one side of the cover. Most first shots go through the middle.",
+    ],
+    faq: [
+      { q: "How do I play with a friend?", a: "Choose Online, open a room and send the four-letter code. You can also play on one device: pick Same device and pass it over each turn. Online duels need both players to be signed in." },
+      { q: "Do I need to buy a weapon?", a: "No. The spear is free and can win any duel. The bow, pistol and rifle are in the Blindshot shop for Chips, and are yours to keep." },
+      { q: "Can the other player see where I hide online?", a: "No. Your hiding place stays on your device until their shots are over. The game then checks it against what was promised at the start of the turn, so neither side can change their answer." },
+      { q: "What does the score mean?", a: "A win against Senevi or online scores points for the health you have left, headshots and how few turns it took. Your best goes to the leaderboard." },
+    ],
+  },
   touchdown: {
     intro: "Touchdown is a 3D lander game. Fly a spacecraft down onto the Moon, Mars and Europa with one engine and a lean control, and set it down gently inside a small ring before the fuel runs out.",
     goal: "Land softly, upright and on target in each of the 30 missions, or make as many landings in a row as you can in the endless survey.",

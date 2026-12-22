@@ -48,6 +48,7 @@ const loaders: Record<GameEngine, Loader<GameProps>> = {
   ridgeway: () => import("./ridgeway/index"),
   touchdown: () => import("./touchdown/index"),
   skyburn: () => import("./skyburn/index"),
+  blindshot: () => import("./blindshot/index"),
 };
 
 const previewLoaders: Partial<Record<GameEngine, Loader<object>>> = {

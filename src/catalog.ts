@@ -47,6 +47,7 @@ export type GameEngine =
   | "swipeout"
   | "ridgeway"
   | "touchdown"
+  | "blindshot"
   | "skyburn";
 
 export type Game = {
@@ -533,6 +534,17 @@ export const games: Game[] = [
     minutes: 3,
     accent: "#ff8a3d",
     description: "How high can your rocket go? Launch on the gauge, then fire each burn as the ring closes: perfect timing pushes hardest. Drop empty stages, catch fuel cells, and dodge birds, planes, meteors and space junk on the way to the Moon, Mars, Jupiter, Saturn and beyond.",
+  },
+  {
+    id: "blindshot",
+    title: "Blindshot",
+    category: "Action",
+    kind: "builtin",
+    engine: "blindshot",
+    difficulty: "Medium",
+    minutes: 5,
+    accent: "#d9772b",
+    description: "A 3D duel of nerve and guesswork. One player hides behind a cover, the other guesses where and shoots through it, then you swap. A headshot ends it; arms and legs only hurt. Spear, bow, pistol or rifle, vs Senevi, on one device, or online with friends.",
   },
   {
     id: "swipeout",

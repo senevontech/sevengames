@@ -18,6 +18,7 @@ const HIS_GAMES: { id: string; how: string }[] = [
   { id: "carrom", how: "Aims for the easiest pot, and goes for the queen when it's on." },
   { id: "ludo", how: "Up to three Senevis at once. Loves a capture." },
   { id: "swipeout", how: "Runs a clean line and remembers fake doors. Shove him off the track." },
+  { id: "blindshot", how: "Remembers where you like to hide. Break your habits or he will find you." },
   { id: "snake-ladder", how: "Pure luck, so he can't cheat. Watch him sulk on a long snake." },
   { id: "connect-four", how: "Always blocks your fours, so set up two threats at once." },
   { id: "noughts", how: "Never misses a win or a block. Can you force a draw… or better?" },
