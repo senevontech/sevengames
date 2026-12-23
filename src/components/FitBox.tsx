@@ -36,6 +36,9 @@ export default function FitBox({ children, maxScale = 1 }: { children: ReactNode
       const contentW = box.width - 2 * pad * current; // the box's width inside its padding
       let half = 0;
       inner.querySelectorAll<HTMLElement>("*").forEach((el) => {
+        // a picture that clips what's drawn over it: only the picture itself counts, or a banner
+        // sliding across it would change the size of the whole game
+        if (el.parentElement?.closest("[data-fit-solid]")) return;
         const r = el.getBoundingClientRect();
         if (!r.width || !r.height) return;
         // a wrapper as wide as the box says nothing about how wide the content is

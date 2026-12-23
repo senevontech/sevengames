@@ -49,6 +49,7 @@ const loaders: Record<GameEngine, Loader<GameProps>> = {
   touchdown: () => import("./touchdown/index"),
   skyburn: () => import("./skyburn/index"),
   blindshot: () => import("./blindshot/index"),
+  flickcricket: () => import("./flickcricket/index"),
 };
 
 const previewLoaders: Partial<Record<GameEngine, Loader<object>>> = {

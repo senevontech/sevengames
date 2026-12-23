@@ -492,6 +492,37 @@ export const GUIDES: Record<string, Guide> = {
       { q: "Where is my progress kept?", a: "Stars, coins and upgrades are kept on the device you play on. Vehicles you buy belong to your account." },
     ],
   },
+  "flick-cricket": {
+    intro: "Flick Cricket is a 3D cricket game you play with one finger. You bat and you bowl, both with a flick, in a full stadium against Senevi. Play through a World Cup with 20 countries, a league between ten Indian cities, or a single match of 1, 2, 5 or 10 overs.",
+    goal: "Score more runs than the other side. When you bat second, pass their total before your balls or wickets run out.",
+    how: [
+      "Choose the World Cup, the City Super League or a quick match, then pick your side, the number of overs and the level. Stronger sides time the ball better and bowl faster.",
+      "When you bat, a mark on the pitch shows where the ball will land and an orange ring closes as it arrives. Flick when the two rings meet. Flick up to play it straight, to the left or right to send it square.",
+      "The speed and length of the flick set how hard you hit. Gentle flicks stay on the ground. Hard ones go in the air, which is how you hit sixes and also how you get caught.",
+      "When you bowl, choose pace or spin and one of four balls, such as an outswinger or a leg break. Drag the green mark to where it should land and press Bowl. As the bowler runs in, tap when the needle meets the green. A good release lands on the mark; a poor one strays.",
+      "The map in the corner shows every fielder and the ball. When you bowl, tap it to pick a field or drag the fielders where you want them, with no more than five outside the circle.",
+      "The batters take safe runs on their own. The Run button calls for one more. It turns from green to red as the throw gets closer, and a bad call means a run-out.",
+      "In the World Cup you play four group matches, and the top two of each group reach the quarter-finals. In the league you play the other nine cities once, and the top four go to the play-offs. A tied knockout match goes to a super over.",
+    ],
+    controls: [
+      "Phone: flick anywhere on the screen to bat. To bowl, drag the mark, press Bowl, then tap to let the ball go.",
+      "Mouse: press, move quickly and let go.",
+      "Keyboard: hold an arrow key for the direction and press Space to hit. Add Shift to hit it in the air. When bowling, the arrow keys move the mark, Space starts the run-up and Space again lets the ball go. While the batters run, Space calls for one more.",
+    ],
+    tips: [
+      "Play the first few balls gently until you have the pace of the pitch.",
+      "Spinners bowl much slower than fast bowlers, so wait longer before you flick.",
+      "Look at the map before each ball and flick between the fielders. Running two is safer than clearing a fielder.",
+      "A ball that lands close to the batter is hard to lift. Wait for a shorter one to go for six.",
+      "When you bowl, mix up length and pace. The same ball again and again gets easier to hit.",
+    ],
+    faq: [
+      { q: "Is my tournament saved?", a: "Yes, on the device you play on, after every match. If you leave in the middle of a match, that match starts again from the toss." },
+      { q: "Can I skip part of a match?", a: "Yes. Pause and choose to skip to the end of the innings. The rest is worked out from the strength of both sides." },
+      { q: "Are these real teams and players?", a: "The countries are real cricketing nations, and the league uses city names only. Kits, badges and players are made up for this game, and it is not connected to any cricket board or league." },
+      { q: "How is my score worked out?", a: "Your runs, plus points for each wicket you take and for winning, multiplied by the level: 1 for Easy, 1.5 for Normal and 2 for Hard. Your best goes to the leaderboard." },
+    ],
+  },
   blindshot: {
     intro: "Blindshot is a 3D duel for two. Each of you has five covers on your side of a yard. One player hides, the other guesses where and shoots straight through the cover, and then you swap. It is part aim, part reading the other person.",
     goal: "Bring the other player's health from 100 to nothing before they do the same to you.",

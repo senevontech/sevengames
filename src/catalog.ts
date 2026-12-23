@@ -48,6 +48,7 @@ export type GameEngine =
   | "ridgeway"
   | "touchdown"
   | "blindshot"
+  | "flickcricket"
   | "skyburn";
 
 export type Game = {
@@ -534,6 +535,17 @@ export const games: Game[] = [
     minutes: 3,
     accent: "#ff8a3d",
     description: "How high can your rocket go? Launch on the gauge, then fire each burn as the ring closes: perfect timing pushes hardest. Drop empty stages, catch fuel cells, and dodge birds, planes, meteors and space junk on the way to the Moon, Mars, Jupiter, Saturn and beyond.",
+  },
+  {
+    id: "flick-cricket",
+    title: "Flick Cricket",
+    category: "Sports",
+    kind: "builtin",
+    engine: "flickcricket",
+    difficulty: "Easy",
+    minutes: 5,
+    accent: "#2a63d8",
+    description: "Bat and bowl with a flick in a packed 3D stadium. Take one of 20 countries through the World Cup, lead your city in the City Super League, or play a quick match of 1 to 10 overs against Senevi.",
   },
   {
     id: "blindshot",

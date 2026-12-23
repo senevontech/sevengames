@@ -271,6 +271,19 @@ export const HOW_TO_PLAY: Record<string, HowTo> = {
     ],
     controls: ["→ / D gas · ← / A brake · ↑ / W nose up · ↓ / S nose down · P pause", "Phone: four arrow buttons, tilt on the left, brake and gas on the right"],
   },
+  flickcricket: {
+    steps: [
+      { icon: "🏏", title: "Bat", text: "Flick the way you want to hit as the orange ring closes on the white one. The direction of the flick is the direction of the shot." },
+      { icon: "🚀", title: "Down or up", text: "A short, gentle flick keeps the ball on the ground. A long, fast one lifts it: over the rope if you time it, to a fielder if you don't." },
+      { icon: "⏱️", title: "Timing", text: "After each shot you see how you timed it. Perfect timing sends the ball furthest. On Hard there is no ring to help." },
+      { icon: "🗺️", title: "Field map", text: "The map in the corner shows every fielder and the ball. Tap it to see it large with their names, and hit into the gaps." },
+      { icon: "🎯", title: "Bowl", text: "Pick pace or spin and one of four balls, drag the green mark to where it should land, and press Bowl. Then tap as the needle meets the green: the closer you are, the more accurate the ball." },
+      { icon: "🧍", title: "Set your field", text: "When you bowl, tap the map to choose an attacking, balanced or defensive field, or drag the fielders yourself. Five at most may stand outside the circle." },
+      { icon: "🏃", title: "Runs", text: "The batters take the safe runs by themselves. Press Run to try for one more: green is safe, yellow is tight, red will often get you run out." },
+      { icon: "🏆", title: "World Cup and league", text: "The World Cup has 20 countries in four groups, then knockouts. The City Super League has ten cities and play-offs. Both are kept so you can come back." },
+    ],
+    controls: ["Phone: flick anywhere on the screen", "Computer: flick with the mouse, or hold an arrow key and press Space (add Shift to hit it in the air) · Space also bowls, lets the ball go and takes a run · P pause"],
+  },
   blindshot: {
     steps: [
       { icon: "🫥", title: "Hide", text: "Pick one of your five covers, choose how low you get, and shift a little to either side. You have 15 seconds." },

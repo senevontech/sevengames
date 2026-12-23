@@ -75,6 +75,7 @@ const byEngine: Record<string, LucideIcon> = {
   touchdown: Moon,
   skyburn: Rocket,
   blindshot: Target,
+  flickcricket: Trophy,
 };
 
 const byId: Record<string, LucideIcon> = {
